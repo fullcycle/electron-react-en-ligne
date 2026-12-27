@@ -335,7 +335,7 @@ function route(){
 }
 function quiz(){
   const m=M[S.cur],q=$('quiz');q.hidden=!S.done[S.cur];if(q.hidden)return;
-  q.innerHTML=`<h3>Mission réussie. Une question pour vérifier</h3><p>${esc(m.q)}</p><div class="row">${m.a.map((a,i)=>`<button data-a="${i}">${esc(a)}</button>`).join('')}</div><p id="why" role="status" style="margin-top:10px"></p>${S.cur===M.length-1?'<p>Tu connais maintenant tout ce qu’il faut. Installe le carnet complet dans ta vraie app : il est en bas de cette page.</p>':'<button class="main" id="next">Mission suivante</button>'}`;
+  q.innerHTML=`<h3>Mission réussie. Une question pour vérifier</h3><p>${esc(m.q)}</p><div class="row">${m.a.map((a,i)=>`<button data-a="${i}">${esc(a)}</button>`).join('')}</div><p id="why" role="status" style="margin-top:10px"></p>${S.cur===M.length-1?'<p>Tu connais maintenant tout ce qu’il faut. Installe le carnet complet dans ta vraie app : il est en bas de cette page.</p><a href="../essentiels/">La suite : Essentiels Electron et React</a>':'<button class="main" id="next">Mission suivante</button>'}`;
 }
 function drawDisk(){$('disk').hidden=!extra;$('fname').textContent=extra?extra[0]:'';$('file').textContent=extra?extra[1]:'';$('trip').hidden=!M[S.cur].c[P]}
 const resetDisk=()=>{const d=M[S.cur].d;disk=Array.isArray(d)?JSON.stringify(d):null;again=false;extra=null};

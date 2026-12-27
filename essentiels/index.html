@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Essentiels Electron et React</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/polices.css">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123240);--land:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#fff,#142a35);--ink:light-dark(#13242e,#e9f1f0);--soft:light-dark(#44565f,#a9bcc2);--line:light-dark(#c9cdbb,#2d4753);--brown:light-dark(#9a4a14,#e6a273);--go:light-dark(#c40f70,#ff7abb);--on:light-dark(#fff,#2a0418);--blue:light-dark(#0b5c7a,#7fd0ea);--hl:light-dark(#ffe3f1,#4a1c36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif}
+header{background:var(--sea);padding:22px max(16px,4vw) 14px}
+header>*,main{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;margin:0 0 4px}
+header p{margin:0 auto 12px;max-width:1240px}
+#fam,#items{display:flex;flex-wrap:wrap;gap:6px}#fam{margin-bottom:10px}
+#fam button{flex:1 1 auto;padding:8px 10px;border-color:transparent;background:transparent;border-bottom:4px solid var(--soft);border-radius:0}
+#fam [aria-pressed=true]{border-bottom-color:var(--go);font-weight:800}
+#items button{border-radius:22px;padding:8px 14px}#items .done{border-color:var(--go)}#items [aria-current]{background:var(--go);border-color:var(--go);color:var(--on)}
+#route p{margin:0 0 8px}
+.proj #root{max-height:none}.proj #root button{margin:0 6px 6px 0}.proj #file{display:block;max-height:3em;overflow:hidden}#shot{display:block;width:120px;margin-top:6px;border:1px solid #13242e;background:#fff}
+@media(max-width:859px){.proj #view{position:static}}
+@media(max-width:600px){#fam button:last-child{grid-column:1/-1}#fam{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}}
+main{padding:22px max(16px,4vw) 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+h2{font-size:27px;line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:66ch}
+.goal{background:var(--hl);padding:12px 14px;border-radius:8px;margin:0}
+button{font:600 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{background:var(--go);border-color:var(--go);color:var(--on)}
+code{font-family:"Overpass Mono",monospace;font-size:.94em;overflow-wrap:anywhere}
+#work{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#view{position:sticky;top:8px;z-index:3;align-self:start}
+#win{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;color:#13242e;color-scheme:light;box-shadow:0 6px 0 #13242e22}
+#bar{background:#13242e;color:#fff;padding:5px 12px;font-size:14px;display:flex;justify-content:space-between}
+#root{padding:14px 16px;min-height:88px;max-height:24vh;overflow:auto}
+#root.old{opacity:.35}
+#root h1,#root h2{font-size:24px;margin:0 0 6px;overflow-wrap:anywhere}#root p{margin:0 0 8px}#root ul{margin:8px 0 0;padding-left:22px}
+#root button{background:#e4f3f8;color:#13242e;border-color:#0b5c7a;margin:0 6px 6px 0}
+#root input{font:16px Overpass,sans-serif;padding:9px;border:2px solid #0b5c7a;border-radius:8px;max-width:100%;margin:0 6px 8px 0;background:#fff;color:#13242e}
+#msg{background:var(--land);border-radius:0 0 8px 8px;padding:7px 2px;font-size:15px;min-height:38px}
+#msg.bad{color:var(--brown);font-weight:600}#msg.good{color:var(--go);font-weight:800}
+#ed{display:grid;border:2px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden}
+#ed>*{grid-area:1/1;margin:0;padding:12px 10px 12px 40px;border:0;font:16px/1.6 "Overpass Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0;tab-size:2}
+#hi{counter-reset:l;pointer-events:none}
+#hi div{min-height:1.6em;position:relative;counter-increment:l}
+#hi div::before{content:counter(l);position:absolute;left:-32px;color:var(--soft);font-size:13px}
+#hi .hl{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}#hi .err{text-decoration:underline wavy var(--brown);text-underline-offset:4px}
+#hi .s{color:var(--brown)}#hi .k{color:var(--go)}#hi .t{color:var(--blue)}#hi .b{font-weight:600}
+#code{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#keys button{flex:1 0 44px;padding:6px;font-family:"Overpass Mono",monospace}
+#read{list-style:none;padding:0;margin:0}
+#read li{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+#read button{justify-self:start;text-align:left;color:var(--blue);padding:6px 10px}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+pre.sol{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;overflow-x:auto;margin:0 0 10px;font:15px/1.5 "Overpass Mono",monospace}
+#quiz{background:var(--sea);border-radius:10px;padding:16px}
+#quiz .row{flex-direction:column;align-items:stretch}#quiz .row button{text-align:left}
+#quiz .yes{border-color:var(--go);background:var(--hl)}#quiz .no{opacity:.6}
+#win{position:relative}#menu{background:#eef0ea;padding:0 6px;position:relative;font-size:15px}#menu:empty{display:none}
+#menu button{border:0;background:none;color:#13242e;font-size:15px;border-radius:4px;padding:6px 10px}#menu button:hover,#menu [aria-expanded=true]{background:#cfe6ee}
+#menu div{position:absolute;z-index:2;background:#fff;border:1px solid #13242e;box-shadow:0 6px 14px #0004;display:grid;min-width:190px}#menu div button{text-align:left}
+#menu span{float:right;color:#44565f;margin-left:16px}
+#dlg{position:absolute;inset:34px 0 0;background:#13242e99;display:grid;place-items:center;padding:8px;z-index:4;overflow:auto}
+#dlg>div{background:#fff;color:#13242e;border-radius:8px;padding:12px 14px;width:min(100%,340px)}#dlg p{margin:0 0 8px;font-weight:600}
+#dlg .row{margin:0;justify-content:flex-end}#dlg button{background:#e4f3f8;color:#13242e;border-color:#0b5c7a}
+#toast{position:absolute;right:8px;bottom:8px;background:#13242e;color:#fff;border-radius:8px;padding:8px 14px;z-index:5;max-width:80%;font-size:15px}#toast strong{display:block}
+#root{min-height:140px}#find{width:100%;max-width:460px;min-height:44px;font:16px Overpass,sans-serif;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:16px}
+#memo{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}#memo article{border-top:1px solid var(--soft);padding:12px 0}#memo h3{display:flex;justify-content:space-between;align-items:center;gap:10px}#memo pre{margin:0}
+#win{transition:max-width .3s}@media(prefers-reduced-motion:reduce){#win{transition:none}}
+#full{background:var(--sea);padding:24px max(16px,4vw,calc((100% - 1240px)/2)) 48px}#full details{border-color:var(--soft)}#full ol{padding-left:22px}#full li{margin-bottom:8px}
+#hi .c{color:var(--soft)}
+#trip{background:var(--land);padding-top:8px}
+#stops{list-style:none;display:flex;justify-content:space-between;gap:26px;margin:0;padding:0;font:600 14px/1.2 "Overpass Mono",monospace;position:relative}
+#stops::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:4px;background:var(--go)}
+#stops li{position:relative;flex:1;text-align:center;border:3px solid var(--go);border-radius:8px;padding:5px 2px;background:var(--card)}
+#stops small{display:block;font:13px/1.2 Overpass,sans-serif;color:var(--soft)}
+#stops .on{background:var(--go);color:var(--on)}#stops .on small{color:var(--on)}
+#log{margin:4px 0 0;font-size:14px;min-height:22px;overflow-wrap:anywhere}
+#disk{background:var(--sea);padding:6px 10px;border-radius:8px;font-size:14px;margin-top:4px}
+#tabs{display:flex;gap:4px}#tabs button{border-radius:8px 8px 0 0;border-bottom:0;padding:6px 10px;font:600 14px "Overpass Mono",monospace}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}#tabs .bad{text-decoration:underline wavy var(--brown)}
+#ed{border-top-left-radius:0}
+[hidden]{display:none!important}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px}#work{display:contents}#view{grid-column:2;grid-row:1/span 4;top:20px}main section:not(#view){grid-column:1}#root{min-height:240px;max-height:60vh}}
+</style></head><body>
+<header><p style="margin-bottom:4px"><a href="../" style="color:var(--ink);display:inline-block;padding:8px 0">Tous les playgrounds</a></p><h1>Essentiels Electron et React</h1><p>Les outils qu’on retrouve dans presque toutes les apps. <span id="count"></span></p><nav id="route" aria-label="Exemples"></nav></header>
+<main>
+<section id="lesson"></section>
+<div id="work"><section id="view" aria-label="Résultat"><div id="win"><div id="bar"><span>mon-app</span><span aria-hidden="true" id="size">– □ ×</span></div><div id="menu"></div><div id="root"></div><div id="dlg" role="dialog" aria-label="Boîte de dialogue" hidden></div><div id="toast" role="status" hidden></div></div><div id="trip"><ol id="stops"><li>App.jsx<small>la fenêtre</small></li><li>preload.js<small>le pont</small></li><li>main.js<small>Electron</small></li></ol><p id="log"></p></div><div id="disk" hidden><strong id="fname"></strong> <code id="file"></code><img id="shot" alt="Ton dessin exporté" hidden></div><div id="msg" role="status">React se charge…</div></section>
+<section aria-label="Éditeur"><h3>Ton code</h3><div id="tabs" role="group" aria-label="Fichiers"></div>
+<div id="ed"><pre id="hi" aria-hidden="true"></pre><textarea id="code" aria-label="Code à modifier" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+<div class="row" id="keys" aria-label="Touches utiles"></div>
+<div class="row"><button id="again">Relancer l’app</button><button id="reset">Recommencer</button><button id="copy">Copier ce fichier</button></div></section></div>
+<section><div id="quiz" hidden></div><div id="help"></div></section>
+</main><section id="full"><h2>Le mémo</h2><p>Les formes à retenir, à garder sous la main quand tu codes.</p><input id="find" type="search" placeholder="Chercher : liste, fichier, menu…" aria-label="Chercher dans le mémo"><div id="memo"></div><p id="none" hidden>Rien ne correspond. Essaie un autre mot.</p></section>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const txt=e=>e?e.textContent.trim():'';
+const A='App.jsx',P='preload.js',E='main.js';
+const pre=api=>`import { contextBridge, ipcRenderer } from 'electron'
+
+const api = {
+${api}
+}
+
+contextBridge.exposeInMainWorld('api', api)`;
+const app=(body,imp)=>`${imp?`import { ${imp} } from 'react'\n\n`:''}${body}\n\nexport default App`;
+// Un bouton qui appelle Electron et affiche la réponse
+const bouton=(call,label)=>app(`function App() {
+  const [message, setMessage] = useState('')
+
+  async function agir() {
+    setMessage(await window.api.${call})
+  }
+
+  return (
+    <div>
+      <button onClick={agir}>${label}</button>
+      <p>{message}</p>
+    </div>
+  )
+}`,'useState');
+const FAM=['Afficher','Mémoire','Dialogue','Ordinateur'];
+const SUB=['React : construire l’écran','React : retenir et réagir','Electron : relier la fenêtre et l’ordinateur','Electron : utiliser l’ordinateur'];
+// k famille, t nom, i à quoi ça sert, g essai, o fichier ouvert, c fichiers, s solution, h indice, r lecture, p forme à retenir, w quand on s’en sert, f vérification
+const M=[
+{k:0,t:'Les props',i:'Une prop donne une information à une brique. C’est ce qui permet de réutiliser la même brique avec des contenus différents.',
+g:'Pose une deuxième <code>Carte</code>, avec un autre nom.',o:A,
+c:{[A]:app(`function Carte({ nom, role }) {
+  return <p>{nom} : {role}</p>
+}
+
+function App() {
+  return (
+    <div>
+      <Carte nom="Léa" role="photos" />
+    </div>
+  )
+}`)},s:[[A,'role="photos" />','role="photos" />\n      <Carte nom="Sami" role="textes" />']],
+h:'Copie la ligne <Carte … /> juste en dessous et change les textes entre guillemets.',
+r:[[A,'{ nom, role }','La liste des informations que la brique reçoit.'],[A,'nom="Léa"','La valeur donnée à la prop nom.']],
+p:`function Carte({ nom }) {\n  return <p>{nom}</p>\n}`,w:'Dans presque toutes les briques.',
+f:r=>r.querySelectorAll('p').length>1&&!/undefined/.test(txt(r))},
+{k:0,t:'children',i:'<code>children</code> est la prop spéciale qui contient tout ce qu’on place entre les balises d’une brique. On s’en sert pour faire des cadres, des boîtes, des mises en page.',
+g:'Ajoute un <code>&lt;p&gt;</code> de ton choix à l’intérieur du <code>Cadre</code>.',o:A,
+c:{[A]:app(`function Cadre({ titre, children }) {
+  return (
+    <div style={{ border: '2px solid', padding: 12 }}>
+      <h2>{titre}</h2>
+      {children}
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <Cadre titre="Mon cadre">
+      <p>Du texte à l’intérieur</p>
+    </Cadre>
+  )
+}`)},s:[[A,'l’intérieur</p>','l’intérieur</p>\n      <p>Une deuxième ligne</p>']],
+h:'Ajoute par exemple <p>Bonjour</p> entre <Cadre …> et </Cadre>.',
+r:[[A,'{children}','L’endroit où le contenu apparaît.'],[A,'style={{','Un peu de mise en forme. Les doubles accolades sont normales ici.']],
+p:`function Cadre({ children }) {\n  return <div>{children}</div>\n}`,w:'Fenêtres, cartes, colonnes : tout ce qui entoure autre chose.',
+f:r=>r.querySelectorAll('div p').length>1},
+{k:0,t:'Afficher si',i:'Deux écritures reviennent partout. <code>&&</code> affiche quelque chose seulement si une condition est vraie. <code>? :</code> choisit entre deux affichages.',
+g:'Passe <code>connecte</code> à <code>true</code> et observe les deux lignes.',o:A,
+c:{[A]:app(`function App() {
+  const connecte = false
+
+  return (
+    <div>
+      <p>{connecte ? 'Bienvenue !' : 'Connecte-toi'}</p>
+      {connecte && <button>Déconnexion</button>}
+    </div>
+  )
+}`)},s:[[A,'false','true']],h:'Remplace false (faux) par true (vrai).',
+r:[[A,"? 'Bienvenue","Si connecte est vrai, le premier texte. Sinon, celui après les deux-points."],[A,'connecte &&','Le bouton n’existe que si connecte est vrai.']],
+p:`{pret ? <p>Oui</p> : <p>Non</p>}\n{pret && <button>Go</button>}`,w:'Messages d’erreur, chargement, boutons réservés à certains cas.',
+f:r=>/Bienvenue/.test(txt(r))&&!!r.querySelector('button')},
+{k:0,t:'map et key',i:'<code>map</code> transforme chaque élément d’une liste en un morceau d’écran. <code>key</code> donne à chaque ligne une étiquette unique, pour que React s’y retrouve.',
+g:'Ajoute une matière à la liste.',o:A,
+c:{[A]:app(`const matieres = [
+  { id: 1, nom: 'Français' },
+  { id: 2, nom: 'Histoire' }
+]
+
+function App() {
+  return (
+    <ul>
+      {matieres.map((m) => <li key={m.id}>{m.nom}</li>)}
+    </ul>
+  )
+}`)},s:[[A,"nom: 'Histoire' }","nom: 'Histoire' },\n  { id: 3, nom: 'Sciences' }"]],
+h:'Ajoute une virgule après la ligne Histoire, puis une ligne { id: 3, nom: \'Sciences\' }.',
+r:[[A,'matieres.map','Pour chaque matière, que j’appelle m, fabrique une ligne.'],[A,'key={m.id}','L’étiquette unique de la ligne.'],[A,'id: 1','Chaque élément est un objet, avec un id et un nom.']],
+p:`{liste.map((x) => (\n  <li key={x.id}>{x.nom}</li>\n))}`,w:'Chaque fois qu’on affiche une liste.',
+f:r=>r.querySelectorAll('li').length>2&&[...r.querySelectorAll('li')].every(txt)},
+{k:0,t:'filter',i:'<code>filter</code> garde seulement les éléments qui répondent à une condition. On l’enchaîne souvent avec <code>map</code>.',
+g:'N’affiche que les notes à partir de 15.',o:A,
+c:{[A]:app(`const notes = [8, 12, 15, 17]
+
+function App() {
+  const bonnes = notes.filter((n) => n >= 10)
+
+  return (
+    <ul>
+      {bonnes.map((n) => <li key={n}>{n} sur 20</li>)}
+    </ul>
+  )
+}`)},s:[[A,'>= 10','>= 15']],h:'Change le 10 dans la condition.',
+r:[[A,'notes.filter','Examine chaque note, appelée n.'],[A,'n >= 10','La condition : plus grand ou égal à 10.']],
+p:`const reste = liste.filter((x) => x.id !== id)`,w:'Recherche, tri par catégorie, et surtout supprimer un élément.',
+f:r=>r.querySelectorAll('li').length===2},
+{k:1,t:'useState',i:'La mémoire d’une brique. On lit la valeur, on la change avec la fonction <code>set…</code>, et React redessine l’écran.',
+g:'Fais avancer le compteur de 5 en 5, puis clique.',o:A,
+c:{[A]:app(`function App() {
+  const [points, setPoints] = useState(0)
+
+  return (
+    <button onClick={() => setPoints(points + 1)}>
+      Points : {points}
+    </button>
+  )
+}`,'useState')},s:[[A,'points + 1','points + 5']],h:'Change le 1 dans setPoints(points + 1).',
+r:[[A,'[points, setPoints]','La valeur, puis la fonction qui la change.'],[A,'useState(0)','La valeur de départ.'],[A,'onClick','Ce qu’il faut faire au clic.']],
+p:`const [valeur, setValeur] = useState(0)`,w:'Dès que quelque chose change à l’écran. C’est l’outil React le plus utilisé.',
+f:r=>{const n=+(txt(r).match(/\d+/)||[0])[0];return n>0&&n%5===0}},
+{k:1,t:'Champ de saisie',i:'Un champ relié à une mémoire : ce qu’on tape est rangé à chaque lettre. On appelle cela un champ contrôlé.',
+g:'Affiche le texte en majuscules avec <code>texte.toUpperCase()</code>, puis tape un mot.',o:A,
+c:{[A]:app(`function App() {
+  const [texte, setTexte] = useState('')
+
+  return (
+    <div>
+      <input
+        value={texte}
+        placeholder="Tape ici"
+        onChange={(e) => setTexte(e.target.value)}
+      />
+      <p>{texte}</p>
+    </div>
+  )
+}`,'useState')},s:[[A,'<p>{texte}</p>','<p>{texte.toUpperCase()}</p>']],h:'Dans <p>{texte}</p>, ajoute .toUpperCase() juste après texte.',
+r:[[A,'value={texte}','Le champ montre ce qui est en mémoire.'],[A,'e.target.value','Le texte qui vient d’être tapé.']],
+p:`<input\n  value={texte}\n  onChange={(e) => setTexte(e.target.value)}\n/>`,w:'Tous les formulaires, toutes les recherches.',
+f:r=>{const v=r.querySelector('input')?.value;return /[a-zà-ÿ]/.test(v||'')&&txt(r.querySelector('p'))===v.trim().toUpperCase()}},
+{k:1,t:'Changer un objet',i:'On ne modifie jamais directement ce que React garde en mémoire. On crée une copie avec <code>...</code>, en changeant ce qu’il faut. Clique sur une tâche : rien ne se passe encore.',
+g:'Remplace <code>fait: t.fait</code> par <code>fait: !t.fait</code>, puis clique sur une tâche.',o:A,
+c:{[A]:app(`function App() {
+  const [taches, setTaches] = useState([
+    { id: 1, nom: 'Relire', fait: false },
+    { id: 2, nom: 'Imprimer', fait: false }
+  ])
+
+  function basculer(id) {
+    setTaches(
+      taches.map((t) => (t.id === id ? { ...t, fait: t.fait } : t))
+    )
+  }
+
+  return (
+    <div>
+      {taches.map((t) => (
+        <button key={t.id} onClick={() => basculer(t.id)}>
+          {t.nom} {t.fait ? '(fait)' : ''}
+        </button>
+      ))}
+    </div>
+  )
+}`,'useState')},s:[[A,'fait: t.fait }','fait: !t.fait }']],h:'Le point d’exclamation veut dire « le contraire de ». Il se place juste devant t.fait.',
+r:[[A,'{ ...t','Copie toute la tâche, puis remplace seulement fait.'],[A,'t.id === id','On ne touche qu’à la tâche cliquée.']],
+p:`setListe(liste.map((x) =>\n  x.id === id ? { ...x, fait: true } : x\n))`,w:'Cocher, renommer, modifier un élément d’une liste.',
+f:r=>/\(fait\)/.test(txt(r))},
+{k:1,t:'useEffect',i:'Lance une action après l’affichage : charger des données, démarrer une minuterie, écouter Electron. Les crochets <code>[]</code> veulent dire « une seule fois ».',
+g:'Accélère l’horloge : fais-la avancer toutes les 200 millisecondes.',o:A,
+c:{[A]:app(`function App() {
+  const [temps, setTemps] = useState(0)
+
+  useEffect(() => {
+    const minuterie = setInterval(() => {
+      setTemps((t) => t + 1)
+    }, 1000)
+    return () => clearInterval(minuterie)
+  }, [])
+
+  return <h1>{temps}</h1>
+}`,'useState, useEffect')},s:[[A,'1000','200']],h:'1000 millisecondes font une seconde. Remplace 1000 par 200.',
+r:[[A,'useEffect','L’action à lancer après l’affichage.'],[A,'setInterval','Répète une action à intervalle régulier.'],[A,'return () =>','Le ménage : arrête la minuterie quand la brique disparaît.'],[A,'}, [])','La liste de ce qu’il faut surveiller. Vide : une seule fois.']],
+p:`useEffect(() => {\n  window.api.lire().then(setNotes)\n}, [])`,w:'Charger les données au démarrage de l’app.',
+f:(r,z,x)=>{const n=+txt(r.querySelector('h1'));if(n&&z.n!==n){const d=Date.now();if(z.d&&d-z.d<450)z.ok=(z.ok||0)+1;z.n=n;z.d=d}return z.ok>2}},
+{k:1,t:'useRef',i:'Garde un lien vers un élément de l’écran, pour agir dessus : placer le curseur, faire défiler, lancer une vidéo.',
+g:'Remplace le commentaire par <code>champ.current.focus()</code>, puis appuie sur le bouton.',o:A,
+c:{[A]:app(`function App() {
+  const champ = useRef(null)
+
+  function ecrire() {
+    // ici, placer le curseur dans le champ
+  }
+
+  return (
+    <div>
+      <input ref={champ} placeholder="Ta réponse" />
+      <button onClick={ecrire}>Écrire</button>
+    </div>
+  )
+}`,'useRef')},s:[[A,'// ici, placer le curseur dans le champ','champ.current.focus()']],h:'champ.current est le champ lui-même. focus() y place le curseur.',
+r:[[A,'useRef(null)','Un lien, vide au départ.'],[A,'ref={champ}','Relie le champ au lien.']],
+p:`const champ = useRef(null)\n<input ref={champ} />\nchamp.current.focus()`,w:'Curseur, défilement, audio et vidéo.',
+f:(r,z)=>{const e=r.querySelector('input');if(document.activeElement===r.querySelector('button'))z.b=1;return e&&document.activeElement===e&&/focus\(\)/.test(src(A))&&z.click}},
+{k:1,t:'useContext',i:'Partage une information avec toutes les briques, même éloignées, sans la passer de main en main : la langue, le thème, la personne connectée.',
+g:'Change le nom partagé dans <code>value</code>. Les deux briques suivent.',o:A,
+c:{[A]:app(`const Eleve = createContext('')
+
+function Menu() {
+  return <p>Menu de {useContext(Eleve)}</p>
+}
+
+function Page() {
+  return <p>Travail de {useContext(Eleve)}</p>
+}
+
+function App() {
+  return (
+    <Eleve.Provider value="Léa">
+      <Menu />
+      <Page />
+    </Eleve.Provider>
+  )
+}`,'createContext, useContext')},s:[[A,'value="Léa"','value="Sami"']],h:'Remplace Léa entre les guillemets, à un seul endroit.',
+r:[[A,'createContext','Crée l’espace partagé.'],[A,'Eleve.Provider','Tout ce qui est à l’intérieur peut lire la valeur.'],[A,'useContext(Eleve)','Lit la valeur partagée.']],
+p:`const Theme = createContext('clair')\nconst theme = useContext(Theme)`,w:'Thème, langue, compte. Inutile dans une toute petite app.',
+f:r=>{const p=[...r.querySelectorAll('p')].map(txt);return p.length===2&&!/Léa/.test(p[0]+p[1])&&p[0].slice(8).trim()&&p[0].slice(8)===p[1].slice(11)}},
+{k:1,t:'Créer son hook',i:'Quand le même mélange de <code>useState</code> et de fonctions revient, on le range dans une fonction à soi. Son nom commence toujours par <code>use</code>.',
+g:'Ajoute un deuxième compteur, avec <code>useCompteur(10)</code>, et affiche-le.',o:A,
+c:{[A]:app(`function useCompteur(depart) {
+  const [valeur, setValeur] = useState(depart)
+  const plus = () => setValeur(valeur + 1)
+  return { valeur, plus }
+}
+
+function App() {
+  const eleves = useCompteur(0)
+
+  return (
+    <div>
+      <button onClick={eleves.plus}>Élèves : {eleves.valeur}</button>
+    </div>
+  )
+}`,'useState')},s:[[A,'useCompteur(0)','useCompteur(0)\n  const livres = useCompteur(10)'],[A,'{eleves.valeur}</button>','{eleves.valeur}</button>\n      <button onClick={livres.plus}>Livres : {livres.valeur}</button>']],
+h:'Ajoute const livres = useCompteur(10), puis copie la ligne du bouton en remplaçant eleves par livres.',
+r:[[A,'function useCompteur','Le hook : il regroupe la mémoire et l’action.'],[A,'return { valeur, plus }','Ce que le hook met à disposition.']],
+p:`function useNotes() {\n  const [notes, setNotes] = useState([])\n  return { notes, setNotes }\n}`,w:'Dans les projets qui grandissent, pour garder des briques courtes.',
+f:r=>r.querySelectorAll('button').length>1&&/10|11/.test(txt(r.querySelectorAll('button')[1]))},
+{k:2,t:'app et BrowserWindow',i:'<code>app</code> est l’application, <code>BrowserWindow</code> une fenêtre. Toute app Electron commence ainsi : attendre d’être prête, puis ouvrir une fenêtre.',
+g:'Ouvre une fenêtre plus étroite : passe <code>width</code> à 500.',o:E,
+c:{[A]:app(`function App() {
+  return <h1>Ma fenêtre</h1>
+}`),[E]:`import { app, BrowserWindow } from 'electron'
+
+app.whenReady().then(() => {
+  const fenetre = new BrowserWindow({
+    width: 900,
+    height: 670
+  })
+  fenetre.loadFile('index.html')
+})
+
+app.on('window-all-closed', () => {
+  app.quit()
+})`},s:[[E,'900','500']],h:'width est la largeur, height la hauteur, en pixels.',
+r:[[E,'app.whenReady()','Attend qu’Electron soit prêt.'],[E,'new BrowserWindow','Ouvre une fenêtre avec ces réglages.'],[E,'loadFile','Charge la page qui contient ton app React.'],[E,'window-all-closed','Quitte quand toutes les fenêtres sont fermées.']],
+p:`app.whenReady().then(() => {\n  const fenetre = new BrowserWindow({ width: 900 })\n})`,w:'Au début de chaque app. Dans mon-app, ce code est déjà écrit pour toi.',
+f:(r,z,x)=>x.ev.size?.[0]===500},
+{k:2,t:'contextBridge',i:'Le pont sécurisé. Il choisit ce que la fenêtre a le droit de demander à Electron, et rien de plus. Ici, il fournit juste une information.',
+g:'Ajoute <code>auteur</code> au pont, avec ton prénom, et affiche <code>window.api.auteur</code>.',o:P,
+c:{[A]:app(`function App() {
+  return (
+    <div>
+      <p>Version {window.api.version}</p>
+    </div>
+  )
+}`),[P]:`import { contextBridge } from 'electron'
+
+const api = {
+  version: '1.0'
+}
+
+contextBridge.exposeInMainWorld('api', api)`},s:[[P,"version: '1.0'","version: '1.0',\n  auteur: 'Léa'"],[A,'{window.api.version}</p>','{window.api.version}</p>\n      <p>Par {window.api.auteur}</p>']],
+h:"Dans preload.js : version: '1.0', puis à la ligne auteur: 'Léa'.\nDans App.jsx, ajoute sous le premier <p> : <p>Par {window.api.auteur}</p>",
+r:[[P,'exposeInMainWorld','Donne la liste à la fenêtre, sous le nom window.api.'],[A,'window.api.version','La fenêtre lit ce que le pont propose.']],
+p:`contextBridge.exposeInMainWorld('api', {\n  lire: () => ipcRenderer.invoke('lire')\n})`,w:'Une seule fois par app, dans le fichier preload.',
+f:(r,z,x)=>r.querySelectorAll('p').length>1&&/\S/.test(txt(r.querySelectorAll('p')[1]).replace(/^Par/,''))&&/window\.api\.auteur/.test(src(A))&&/auteur\s*:/.test(src(P))},
+{k:2,t:'invoke et handle',i:'La façon de faire numéro un d’Electron : la fenêtre pose une question avec <code>invoke</code>, Electron répond avec <code>handle</code>.',
+g:'Dans <code>main.js</code>, fais répondre le double du nombre reçu, puis appuie sur le bouton.',o:E,
+c:{[A]:bouton('doubler(21)','Doubler 21'),[P]:pre("  doubler: (n) => ipcRenderer.invoke('doubler', n)"),[E]:`import { ipcMain } from 'electron'
+
+ipcMain.handle('doubler', (event, n) => {
+  return n
+})`},s:[[E,'return n','return n * 2']],h:'L’étoile * multiplie : n * 2.',
+r:[[A,'await window.api','La question, et l’attente de la réponse.'],[P,"invoke('doubler'",'Le pont transmet, sous le nom doubler.'],[E,"handle('doubler'",'Electron répond aux questions qui portent ce nom.']],
+p:`// preload.js\nlire: () => ipcRenderer.invoke('lire')\n// main.js\nipcMain.handle('lire', async () => { … })`,w:'Chaque fois que la fenêtre a besoin de l’ordinateur.',
+f:r=>txt(r.querySelector('p'))==='42'},
+{k:2,t:'send et on',i:'Dans l’autre sens, Electron prévient la fenêtre sans qu’elle ait rien demandé. La fenêtre écoute avec <code>on</code>.',
+g:'Dans <code>main.js</code>, change le message envoyé. Ouvre ensuite <strong>Outils</strong>, puis <strong>Prévenir</strong>.',o:E,
+c:{[A]:app(`function App() {
+  const [message, setMessage] = useState('J’attends…')
+
+  useEffect(() => {
+    window.api.surMessage(setMessage)
+  }, [])
+
+  return <p>{message}</p>
+}`,'useState, useEffect'),[P]:pre(`  surMessage: (action) => {
+    ipcRenderer.on('message', (event, texte) => action(texte))
+  }`),[E]:`import { Menu } from 'electron'
+
+Menu.setApplicationMenu(Menu.buildFromTemplate([
+  {
+    label: 'Outils',
+    submenu: [
+      {
+        label: 'Prévenir',
+        click: (ligne, fenetre) => {
+          fenetre.webContents.send('message', 'Coucou')
+        }
+      }
+    ]
+  }
+]))`},s:[[E,"'Coucou'","'La cloche sonne'"]],h:'Le message est le deuxième texte, Coucou. Le premier est le nom du canal : n’y touche pas.',
+r:[[E,'webContents.send','Envoie un message à cette fenêtre.'],[P,"ipcRenderer.on('message'",'Le pont écoute, puis transmet le texte.'],[A,'surMessage(setMessage)','Chaque message reçu est rangé en mémoire.']],
+p:`// main.js\nfenetre.webContents.send('message', texte)\n// preload.js\nipcRenderer.on('message', (event, texte) => action(texte))`,w:'Menus, progression d’un long travail, mise à jour disponible.',
+f:(r,z,x)=>{const m=txt(r.querySelector('p'));return x.ev.sent&&m&&m!=='Coucou'&&m!=='J’attends…'}},
+{k:2,t:'try et catch',i:'Lire un fichier ou appeler internet peut échouer. On entoure ce qui est risqué avec <code>try</code>, et <code>catch</code> prend le relais. Ici, le fichier n’existe pas.',
+g:'Dans <code>App.jsx</code>, change le message affiché en cas d’échec, puis appuie sur Ouvrir.',o:A,
+c:{[A]:app(`function App() {
+  const [message, setMessage] = useState('')
+
+  async function ouvrir() {
+    try {
+      setMessage(await window.api.ouvrir())
+    } catch {
+      setMessage('Erreur')
+    }
+  }
+
+  return (
+    <div>
+      <button onClick={ouvrir}>Ouvrir</button>
+      <p>{message}</p>
+    </div>
+  )
+}`,'useState'),[P]:pre("  ouvrir: () => ipcRenderer.invoke('ouvrir')"),[E]:`import { ipcMain } from 'electron'
+import { readFile } from 'fs/promises'
+
+ipcMain.handle('ouvrir', () => {
+  return readFile('absent.txt', 'utf8')
+})`},s:[[A,"'Erreur'","'Fichier introuvable. Choisis-en un autre.'"]],h:'Un bon message dit quoi faire : par exemple Fichier introuvable. Choisis-en un autre.',
+r:[[A,'try {','Ce qu’on tente.'],[A,'} catch','Ce qu’on fait si ça échoue. L’app continue.']],
+p:`try {\n  await window.api.enregistrer(notes)\n} catch {\n  setMessage('Impossible d’enregistrer')\n}`,w:'Autour des fichiers et d’internet.',
+f:r=>{const m=txt(r.querySelector('p'));return m&&m!=='Erreur'}},
+{k:3,t:'Lire et écrire',i:'<code>writeFile</code> écrit un fichier, <code>readFile</code> le relit. <code>JSON</code> transforme une liste en texte, puis le texte en liste. <code>userData</code> est le dossier réservé à ton app.',
+g:'Ajoute une couleur à la liste dans <code>App.jsx</code>, puis appuie sur le bouton.',o:A,
+c:{[A]:bouton("garder(['bleu', 'vert'])",'Écrire puis relire'),[P]:pre("  garder: (liste) => ipcRenderer.invoke('garder', liste)"),[E]:`import { app, ipcMain } from 'electron'
+import { readFile, writeFile } from 'fs/promises'
+import { join } from 'path'
+
+ipcMain.handle('garder', async (event, liste) => {
+  const dossier = app.getPath('userData')
+  const fichier = join(dossier, 'couleurs.json')
+  await writeFile(fichier, JSON.stringify(liste))
+  const texte = await readFile(fichier, 'utf8')
+  return JSON.parse(texte).join(', ')
+})`},s:[[A,"'vert']","'vert', 'rouge']"]],h:"Après 'vert', ajoute une virgule puis 'rouge'.",
+r:[[E,'app.getPath','Donne le chemin d’un dossier : userData, documents, desktop…'],[E,'join(','Assemble un chemin proprement.'],[E,'JSON.stringify','Liste vers texte.'],[E,'JSON.parse','Texte vers liste.']],
+p:`await writeFile(fichier, JSON.stringify(donnees))\nconst donnees = JSON.parse(await readFile(fichier, 'utf8'))`,w:'Garder les données et les réglages entre deux lancements.',
+f:r=>txt(r.querySelector('p')).split(',').filter(x=>x.trim()).length>2},
+{k:3,t:'dialog',i:'Les boîtes de dialogue de Windows : ouvrir un fichier, enregistrer sous, demander confirmation. Elles répondent toujours si on a annulé.',
+g:'Remplace le mot <code>Annulé</code> par une phrase plus claire. Appuie sur Choisir, puis sur Annuler.',o:E,
+c:{[A]:bouton('choisir()','Choisir'),[P]:pre("  choisir: () => ipcRenderer.invoke('choisir')"),[E]:`import { dialog, ipcMain } from 'electron'
+
+ipcMain.handle('choisir', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({
+    properties: ['openFile']
+  })
+  if (canceled) return 'Annulé'
+  return filePaths[0]
+})`},s:[[E,"'Annulé'","'Aucun fichier choisi'"]],h:"Par exemple 'Aucun fichier choisi', entre apostrophes.",
+r:[[E,'showOpenDialog','Ouvre la boîte de choix d’un fichier.'],[E,'filePaths[0]','Le premier fichier choisi. On compte à partir de 0.'],[E,"['openFile']","Choisir un fichier. Avec 'openDirectory', ce serait un dossier."]],
+p:`const { canceled, filePaths } =\n  await dialog.showOpenDialog({ properties: ['openFile'] })\nif (canceled) return`,w:'Ouvrir, enregistrer (showSaveDialog), confirmer (showMessageBox).',
+f:(r,z,x)=>{const m=txt(r.querySelector('p'));return x.ev.cancelled&&m&&m!=='Annulé'}},
+{k:3,t:'Menu',i:'La barre de menus de l’app. Chaque ligne a un texte, puis soit une action <code>click</code>, soit un <code>role</code> qu’Electron connaît déjà.',
+g:'Ajoute <code>{ label: \'Copier\', role: \'copy\' }</code> au menu, puis ouvre-le.',o:E,
+c:{[A]:app(`function App() {
+  return <h1>Regarde le menu</h1>
+}`),[E]:`import { Menu } from 'electron'
+
+const menu = Menu.buildFromTemplate([
+  {
+    label: 'Édition',
+    submenu: [
+      { label: 'Coller', role: 'paste' }
+    ]
+  }
+])
+
+Menu.setApplicationMenu(menu)`},s:[[E,"role: 'paste' }","role: 'paste' },\n      { label: 'Copier', role: 'copy' }"]],h:'Ajoute une virgule après la ligne Coller, puis la nouvelle ligne en dessous.',
+r:[[E,'submenu','Les lignes du menu.'],[E,"role: 'paste'",'Une action toute prête : quit, copy, paste, togglefullscreen…'],[E,'setApplicationMenu','Installe le menu dans l’app.']],
+p:`{ label: 'Nouveau', accelerator: 'CmdOrCtrl+N', click: () => { … } }\n{ label: 'Quitter', role: 'quit' }`,w:'Dans presque toutes les apps de bureau.',
+f:(r,z,x)=>/Copier/.test(txt($('menu').querySelector('div')))},
+{k:3,t:'Notification',i:'La petite bulle dans le coin de l’écran, visible même quand la fenêtre est cachée.',
+g:'Change le titre et le texte de la bulle, puis appuie sur Prévenir.',o:E,
+c:{[A]:bouton('prevenir()','Prévenir'),[P]:pre("  prevenir: () => ipcRenderer.invoke('prevenir')"),[E]:`import { ipcMain, Notification } from 'electron'
+
+ipcMain.handle('prevenir', () => {
+  new Notification({
+    title: 'Titre',
+    body: 'Texte'
+  }).show()
+  return 'Bulle envoyée'
+})`},s:[[E,"'Titre'","'Export terminé'"],[E,"'Texte'","'Tes notes sont prêtes'"]],h:'Remplace Titre et Texte, entre les apostrophes.',
+r:[[E,'title:','Le titre, en gras.'],[E,'.show()','Affiche la bulle.']],
+p:`new Notification({ title: 'Fini', body: 'C’est prêt' }).show()`,w:'Un travail long est terminé, un rappel arrive.',
+f:(r,z,x)=>x.ev.note&&x.ev.note.title!=='Titre'&&x.ev.note.body!=='Texte'&&!!x.ev.note.title},
+{k:3,t:'shell',i:'Demande à Windows d’ouvrir quelque chose : une page dans le navigateur habituel, un fichier, un dossier.',
+g:'Ouvre une autre adresse, qui commence par <code>https://</code>, puis appuie sur Ouvrir.',o:E,
+c:{[A]:bouton('ouvrirSite()','Ouvrir'),[P]:pre("  ouvrirSite: () => ipcRenderer.invoke('ouvrirSite')"),[E]:`import { ipcMain, shell } from 'electron'
+
+ipcMain.handle('ouvrirSite', async () => {
+  await shell.openExternal('https://react.dev')
+  return 'Page ouverte'
+})`},s:[[E,'https://react.dev','https://www.electronjs.org']],h:'Par exemple https://www.electronjs.org. Garde les apostrophes.',
+r:[[E,'shell.openExternal','Ouvre l’adresse dans le navigateur de l’ordinateur.']],
+p:`await shell.openExternal('https://react.dev')\nshell.showItemInFolder(chemin)`,w:'Liens vers un site, bouton « Voir dans le dossier ». N’ouvre jamais une adresse tapée par un inconnu sans la vérifier.',
+f:(r,z,x)=>/^https:\/\/\S+\.\S+/.test(x.ev.url||'')&&!/react\.dev\/?$/.test(x.ev.url)},
+{k:3,t:'clipboard',i:'Le presse-papiers : ce qu’on copie avec Ctrl+C et qu’on colle avec Ctrl+V.',
+g:'Change le texte copié, puis appuie sur Copier.',o:A,
+c:{[A]:bouton("copier('Bonjour')",'Copier'),[P]:pre("  copier: (texte) => ipcRenderer.invoke('copier', texte)"),[E]:`import { clipboard, ipcMain } from 'electron'
+
+ipcMain.handle('copier', async (event, texte) => {
+  await clipboard.writeText(texte)
+  return 'Copié : ' + (await clipboard.readText())
+})`},s:[[A,"'Bonjour'","'Mon texte'"]],h:'Remplace Bonjour, entre les apostrophes, dans App.jsx.',
+r:[[E,'writeText','Met un texte dans le presse-papiers. Il faut attendre, avec await.'],[E,'readText','Lit ce qu’il contient.']],
+p:`await clipboard.writeText(texte)`,w:'Les boutons « Copier ».',
+f:(r,z,x)=>!!x.ev.clip&&x.ev.clip!=='Bonjour'}
+];
+
+// ---------- Projet final : atelier de pixel art. Chaque étape part de la précédente ; la palette de l'élève est reprise.
+FAM.push('Projet');SUB.push('Projet final : ton atelier de pixel art, en 8 étapes');
+const DEB="const couleurs = ['black', 'tomato', 'white']",FIN="const couleurs = ['black', 'tomato', 'gold', 'dodgerblue', 'white']";
+const atelier=(n,hole)=>{ // n : numéro d'étape, hole : ce qui reste à écrire
+  const grille=n>2,garde=n>4,imp=n===1?'':`import { useState${garde?', useEffect':''} } from 'react'\n\n`;
+  return `${imp}${n===1?DEB:FIN}
+${grille?`const taille = 8
+const vide = Array(taille * taille).fill('white')
+`:''}
+function Pastille({ couleur, choisie, onClick }) {
+  return (
+    <button
+      aria-label={couleur}
+      aria-pressed={choisie}
+      onClick={onClick}
+      style={{
+        background: couleur,
+        width: 44,
+        height: 44,
+        border: choisie ? '5px solid gray' : '1px solid gray'
+      }}
+    />
+  )
+}
+
+function App() {
+${n>1?`  const [couleur, setCouleur] = useState(couleurs[0])
+`:''}${grille?`  const [cases, setCases] = useState(vide)
+`:''}${n>5?`  const [message, setMessage] = useState('')
+`:''}${garde?`
+  useEffect(() => {
+    window.api.lire().then((dessin) => {
+      if (dessin.length === vide.length) setCases(dessin)
+    })${n>6?`
+    window.api.surNouveau(() => changer(vide))`:''}
+  }, [])
+
+  function changer(dessin) {
+    setCases(dessin)
+    ${n===5?hole:'window.api.garder(dessin)'}
+  }
+`:''}${grille?`
+  function peindre(i) {
+    ${garde?'changer':'setCases'}(cases.map((c, k) => (k === i ? ${n===3?hole:'couleur'} : c)))
+  }
+`:''}${n>5?`
+  async function exporter() {
+    setMessage(await window.api.exporter(cases, taille))
+  }
+`:''}${n>1?'\n':''}  return (
+    <div>
+      <h1>Atelier pixel</h1>
+      {couleurs.map((c) => (
+        <Pastille
+          key={c}
+          couleur={c}
+          choisie={${n===1?'false':'c === couleur'}}
+          onClick={() => ${n===1?'{}':n===2?hole:'setCouleur(c)'}}
+        />
+      ))}
+${grille?`      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: \`repeat(\${taille}, 1fr)\`,
+          width: 280
+        }}
+      >
+        {cases.map((c, i) => (
+          <div
+            key={i}
+            className="case"
+            onClick={() => peindre(i)}
+            style={{ background: c, aspectRatio: '1', border: '1px solid lightgray' }}
+          />
+        ))}
+      </div>
+`:''}${n===4?`      ${hole}
+`:n>4?`      <button onClick={() => changer(vide)}>Effacer</button>
+`:''}${n>5?`      <button onClick={exporter}>Exporter</button>
+      <p>{message}</p>
+`:''}    </div>
+  )
+}
+
+export default App`};
+const pont=n=>pre(`  lire: () => ipcRenderer.invoke('lire'),
+  garder: (dessin) => ipcRenderer.invoke('garder', dessin)${n>5?`,
+  exporter: (cases, taille) => ipcRenderer.invoke('exporter', cases, taille)`:''}${n>6?`,
+  surNouveau: (action) => {
+    ipcRenderer.on('nouveau', () => action())
+  }`:''}`);
+const electron=(n,hole)=>`import { app, ${n>5?'dialog, ':''}ipcMain${n>6?', Menu':''} } from 'electron'
+import { readFile, writeFile } from 'fs/promises'
+import { join } from 'path'
+
+const fichier = join(app.getPath('userData'), 'dessin.json')
+
+ipcMain.handle('lire', async () => {
+  try {
+    return JSON.parse(await readFile(fichier, 'utf8'))
+  } catch {
+    return []
+  }
+})
+
+ipcMain.handle('garder', async (event, dessin) => {
+  await writeFile(fichier, JSON.stringify(dessin))
+})${n>5?`
+
+ipcMain.handle('exporter', async (event, cases, taille) => {
+  const { canceled, filePath } = await dialog.showSaveDialog({
+    defaultPath: 'dessin.svg'
+  })
+  if (canceled) return 'Export annulé'
+  const carres = cases.map((couleur, i) => {
+    const x = i % taille
+    const y = Math.floor(i / taille)
+    return \`<rect x="\${x}" y="\${y}" width="1" height="1" fill="\${couleur}"/>\`
+  })
+  const image = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 \${taille} \${taille}" shape-rendering="crispEdges">\${carres.join('')}</svg>\`
+  ${n===6?hole:'await writeFile(filePath, image)'}
+  return 'Image enregistrée'
+})`:''}${n>6?`
+
+const menu = Menu.buildFromTemplate([
+  {
+    label: 'Fichier',
+    submenu: [
+      {
+        label: 'Nouveau dessin',
+        accelerator: 'CmdOrCtrl+N',
+        click: (ligne, fenetre) => {
+          ${n===7?hole:"fenetre.webContents.send('nouveau')"}
+        }
+      },
+      { label: 'Quitter', role: 'quit' }
+    ]
+  }
+])
+
+Menu.setApplicationMenu(menu)`:''}`;
+const past=r=>[...r.querySelectorAll('button[aria-pressed]')],peintes=r=>[...r.querySelectorAll('.case')].filter(e=>!/^(white|#fff(fff)?|rgb\(255, 255, 255\)|)$/i.test(e.style.background)).length;
+const HOLE={2:'{}',3:'c',4:'{/* ici, le bouton Effacer */}',5:'// ici, demander à Electron de garder le dessin',6:"// ici, écrire l'image dans le fichier",7:'// ici, prévenir la fenêtre'};
+const trois=n=>({[A]:atelier(n,HOLE[n]),[P]:pont(n),[E]:electron(n,HOLE[n])});
+M.push(
+{k:4,t:'1. La palette',i:'Tu vas construire ton propre atelier de dessin. À la fin, tu pourras l’installer sur un ordinateur et exporter tes œuvres. On commence par tes couleurs : <code>map</code> pose une pastille pour chacune.',
+g:'Compose ta palette : au moins 5 couleurs à toi.',o:A,c:{[A]:atelier(1)},s:[[A,DEB,FIN]],
+h:'Les couleurs ont un nom anglais, entre apostrophes, séparées par des virgules : red, tomato, orange, gold, yellow, limegreen, green, turquoise, skyblue, dodgerblue, navy, purple, hotpink, pink, brown, gray, black, white. Garde white, il servira de gomme.',
+r:[[A,'const couleurs','Ta palette, une simple liste.'],[A,'couleurs.map','Une pastille par couleur.'],[A,'function Pastille','La brique réutilisée pour chaque couleur.']],
+p:`{couleurs.map((c) => (\n  <Pastille key={c} couleur={c} />\n))}`,w:'Tu viens de réutiliser les props, map et key.',
+f:r=>new Set(past(r).map(b=>b.style.background).filter(Boolean)).size>4},
+{k:4,t:'2. Choisir',i:'La palette est belle, mais cliquer ne fait rien. L’atelier garde la couleur choisie en mémoire avec <code>useState</code> : la pastille choisie a un gros bord gris.',
+g:'Dans <code>onClick</code>, remplace <code>{}</code> par <code>setCouleur(c)</code>, puis choisis une autre couleur.',o:A,c:{[A]:atelier(2,HOLE[2])},s:[[A,'onClick={() => {}}','onClick={() => setCouleur(c)}']],
+h:'La ligne devient onClick={() => setCouleur(c)}. Garde l’accolade fermante à la fin.',
+r:[[A,'[couleur, setCouleur]','La couleur choisie, et la fonction pour la changer.'],[A,'c === couleur','Vrai pour la pastille choisie seulement.']],
+p:`<button onClick={() => setCouleur(c)}>`,w:'La mémoire change, React redessine : c’est tout le principe.',
+f:r=>past(r).findIndex(b=>b.getAttribute('aria-pressed')==='true')>0},
+{k:4,t:'3. Dessiner',i:'Voici la toile : une liste de 64 cases, toutes blanches. Cliquer sur une case doit la remplacer par la couleur choisie, sans toucher aux autres.',
+g:'Dans <code>peindre</code>, remplace le premier <code>c</code> après le point d’interrogation par <code>couleur</code>. Peins ensuite au moins 3 cases.',o:A,c:{[A]:atelier(3,HOLE[3])},s:[[A,'k === i ? c : c','k === i ? couleur : c']],
+h:'La ligne devient : (k === i ? couleur : c). Elle se lit : si c’est la case cliquée, la couleur choisie, sinon on ne change rien.',
+r:[[A,"fill('white')",'Fabrique 64 cases blanches.'],[A,'k === i','k est la case examinée, i la case cliquée.'],[A,"display: 'grid'",'Range les cases en lignes et en colonnes.']],
+p:`setCases(cases.map((c, k) => (k === i ? couleur : c)))`,w:'La même façon de faire que pour cocher une tâche.',
+f:r=>peintes(r)>2},
+{k:4,t:'4. Effacer',i:'Tout artiste veut parfois recommencer. Il suffit de remettre la toile vide, que l’on a déjà sous la main.',
+g:'Remplace le commentaire par un bouton qui appelle <code>setCases(vide)</code>. Dessine, puis efface.',o:A,c:{[A]:atelier(4,HOLE[4])},s:[[A,HOLE[4],'<button onClick={() => setCases(vide)}>Effacer</button>']],
+h:'<button onClick={() => setCases(vide)}>Effacer</button>',
+r:[[A,'const vide','La toile blanche du départ.'],[A,'{/* ici','Un commentaire au milieu de l’écran s’écrit ainsi.']],
+p:`<button onClick={() => setCases(vide)}>Effacer</button>`,w:'Revenir au départ, c’est redonner la valeur de départ.',
+f:(r,z)=>{const n=peintes(r);if(n)z.p=1;return z.p&&!n}},
+{k:4,t:'5. Garder',i:'Ferme l’app et ton dessin disparaît. Trois fichiers travaillent maintenant ensemble : Electron sait lire et écrire <code>dessin.json</code>, mais la fenêtre ne le lui demande pas encore.',
+g:'Dans <code>changer</code>, remplace le commentaire par <code>window.api.garder(dessin)</code>. Dessine, puis appuie sur <strong>Relancer l’app</strong>.',o:A,c:trois(5),s:[[A,HOLE[5],'window.api.garder(dessin)']],
+h:'Tape window.api.garder(dessin) à la place de toute la ligne qui commence par //.',
+r:[[A,'function changer','Tout changement de la toile passe par ici.'],[A,'window.api.lire()','Au démarrage, demande le dessin enregistré.'],[P,'garder:','Le pont fait suivre le dessin.'],[E,"handle('garder'",'Electron l’écrit dans le fichier.']],
+p:`function changer(dessin) {\n  setCases(dessin)\n  window.api.garder(dessin)\n}`,w:'L’écran et le fichier restent toujours d’accord.',
+f:(r,z,x)=>x.again&&peintes(r)>0},
+{k:4,t:'6. Exporter',i:'Transformons ton dessin en vraie image. Le format SVG décrit une image avec du texte : un carré par case. Electron la prépare, il ne reste qu’à l’écrire.',
+g:'Dans <code>main.js</code>, remplace le commentaire par <code>await writeFile(filePath, image)</code>. Dessine, puis appuie sur <strong>Exporter</strong> et <strong>Enregistrer</strong>.',o:E,c:trois(6),s:[[E,HOLE[6],'await writeFile(filePath, image)']],
+h:'filePath est l’endroit choisi dans la boîte, image est le texte de ton image.',
+r:[[E,'showSaveDialog','La fenêtre « Enregistrer sous ».'],[E,'const carres','Fabrique un carré par case, avec sa position et sa couleur.'],[E,'i % taille','La colonne : ce qui reste quand on divise par la taille.']],
+p:`const { canceled, filePath } = await dialog.showSaveDialog()\nif (canceled) return\nawait writeFile(filePath, image)`,w:'L’image s’ouvre dans un navigateur et s’agrandit sans devenir floue.',
+f:(r,z,x)=>/\.svg$/.test(x.extra?.[0]||'')&&/fill="(?!white)/.test(x.extra[1])},
+{k:4,t:'7. Le menu',i:'Une vraie app a un menu. « Nouveau dessin » est déjà là, mais Electron ne prévient pas encore la fenêtre.',
+g:'Dans <code>main.js</code>, remplace le commentaire par <code>fenetre.webContents.send(\'nouveau\')</code>. Ouvre ensuite <strong>Fichier</strong>, puis <strong>Nouveau dessin</strong>.',o:E,c:trois(7),s:[[E,HOLE[7],"fenetre.webContents.send('nouveau')"]],
+h:'Attention à la majuscule de webContents et aux apostrophes autour de nouveau.',
+r:[[E,'click:','Ce qui se passe quand on choisit la ligne.'],[P,"on('nouveau'",'Le pont écoute ce message.'],[A,'surNouveau','La fenêtre remet la toile vide.']],
+p:`fenetre.webContents.send('nouveau')`,w:'Electron parle en premier, la fenêtre écoute.',
+f:(r,z,x)=>x.ev.sent&&r.querySelector('.case')&&peintes(r)===0},
+{k:4,t:'8. Ta touche',i:'L’atelier est complet. Il est temps d’en faire le tien : une toile plus fine, un nom, d’autres couleurs. Puis dessine ce que tu veux.',
+g:'Donne un nom à ton atelier dans le <code>&lt;h1&gt;</code>, agrandis la toile avec <code>taille = 12</code> ou plus, puis peins au moins 5 cases.',o:A,c:trois(8),s:[[A,'taille = 8','taille = 12'],[A,'Atelier pixel</h1>','Studio Galaxie</h1>']],
+h:'La taille est tout en haut, le nom dans <h1>…</h1>. Ne dépasse pas 24, les cases deviendraient trop petites.',
+r:[[A,'const taille','Le nombre de cases par ligne. Tout le reste s’adapte.'],[A,'<h1>','Le nom affiché en haut de ton app.']],
+p:`const taille = 12\nconst vide = Array(taille * taille).fill('white')`,w:'Une seule valeur à changer, parce que rien n’est répété.',
+f:r=>r.querySelectorAll('.case').length>=144&&peintes(r)>4&&!!txt(r.querySelector('h1'))&&txt(r.querySelector('h1'))!=='Atelier pixel'}
+);
+const VRAI={"src/preload/index.js": "import { contextBridge, ipcRenderer } from 'electron'\nimport { electronAPI } from '@electron-toolkit/preload'\n\n// Custom APIs for renderer\nconst api = {\n  lire: () => ipcRenderer.invoke('lire'),\n  garder: (dessin) => ipcRenderer.invoke('garder', dessin),\n  exporter: (cases, taille) => ipcRenderer.invoke('exporter', cases, taille),\n  surNouveau: (action) => {\n    ipcRenderer.on('nouveau', () => action())\n  }\n}\n\n// Use `contextBridge` APIs to expose Electron APIs to\n// renderer only if context isolation is enabled, otherwise\n// just add to the DOM global.\nif (process.contextIsolated) {\n  try {\n    contextBridge.exposeInMainWorld('electron', electronAPI)\n    contextBridge.exposeInMainWorld('api', api)\n  } catch (error) {\n    console.error(error)\n  }\n} else {\n  window.electron = electronAPI\n  window.api = api\n}\n", "src/main/index.js": "import { app, shell, BrowserWindow, ipcMain, dialog, Menu } from 'electron'\nimport { readFile, writeFile } from 'fs/promises'\nimport { join } from 'path'\nimport { electronApp, optimizer, is } from '@electron-toolkit/utils'\nimport icon from '../../resources/icon.png?asset'\n\nfunction createWindow() {\n  // Create the browser window.\n  const mainWindow = new BrowserWindow({\n    width: 900,\n    height: 670,\n    show: false,\n    autoHideMenuBar: false,\n    ...(process.platform === 'linux' ? { icon } : {}),\n    webPreferences: {\n      preload: join(__dirname, '../preload/index.js'),\n      sandbox: false\n    }\n  })\n\n  mainWindow.on('ready-to-show', () => {\n    mainWindow.show()\n  })\n\n  mainWindow.webContents.setWindowOpenHandler((details) => {\n    shell.openExternal(details.url)\n    return { action: 'deny' }\n  })\n\n  // HMR for renderer base on electron-vite cli.\n  // Load the remote URL for development or the local html file for production.\n  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {\n    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])\n  } else {\n    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))\n  }\n}\n\n// This method will be called when Electron has finished\n// initialization and is ready to create browser windows.\n// Some APIs can only be used after this event occurs.\napp.whenReady().then(() => {\n  // Set app user model id for windows\n  electronApp.setAppUserModelId('com.electron')\n\n  // Default open or close DevTools by F12 in development\n  // and ignore CommandOrControl + R in production.\n  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils\n  app.on('browser-window-created', (_, window) => {\n    optimizer.watchWindowShortcuts(window)\n  })\n\n  createWindow()\n\n  app.on('activate', function () {\n    // On macOS it's common to re-create a window in the app when the\n    // dock icon is clicked and there are no other windows open.\n    if (BrowserWindow.getAllWindows().length === 0) createWindow()\n  })\n})\n\n// Quit when all windows are closed, except on macOS. There, it's common\n// for applications and their menu bar to stay active until the user quits\n// explicitly with Cmd + Q.\napp.on('window-all-closed', () => {\n  if (process.platform !== 'darwin') {\n    app.quit()\n  }\n})\n\n// In this file you can include the rest of your app's specific main process\n// code. You can also put them in separate files and require them here.\n\n// ---------- Mon atelier ----------\n\nconst fichier = join(app.getPath('userData'), 'dessin.json')\n\nipcMain.handle('lire', async () => {\n  try {\n    return JSON.parse(await readFile(fichier, 'utf8'))\n  } catch {\n    return []\n  }\n})\n\nipcMain.handle('garder', async (event, dessin) => {\n  await writeFile(fichier, JSON.stringify(dessin))\n})\n\nipcMain.handle('exporter', async (event, cases, taille) => {\n  const { canceled, filePath } = await dialog.showSaveDialog({\n    defaultPath: 'dessin.svg'\n  })\n  if (canceled) return 'Export annulé'\n  const carres = cases.map((couleur, i) => {\n    const x = i % taille\n    const y = Math.floor(i / taille)\n    return `<rect x=\"${x}\" y=\"${y}\" width=\"1\" height=\"1\" fill=\"${couleur}\"/>`\n  })\n  const image = `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${taille} ${taille}\" shape-rendering=\"crispEdges\">${carres.join('')}<\/svg>`\n  await writeFile(filePath, image)\n  return 'Image enregistrée'\n})\n\nconst menu = Menu.buildFromTemplate([\n  {\n    label: 'Fichier',\n    submenu: [\n      {\n        label: 'Nouveau dessin',\n        accelerator: 'CmdOrCtrl+N',\n        click: (ligne, fenetre) => {\n          fenetre.webContents.send('nouveau')\n        }\n      },\n      { label: 'Quitter', role: 'quit' }\n    ]\n  }\n])\n\nMenu.setApplicationMenu(menu)\n"};
+const sol=m=>{const c={...m.c};for(const [f,a,b] of m.s)c[f]=c[f].replace(a,()=>b);return c};
+const KEY='essentiels-electron-react-1',FILES=[A,P,E],PATH='C:\\Users\\toi\\AppData\\Roaming\\mon-app';
+let S={cur:0,code:{},done:{}},tab=A,root,Box,timer,seen={},ready=false,failed=false,mark='',err={},run=0,ticks=0,disk=null,again=false,trips=0;
+const code=$('code'),view=$('root');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
+const PAL=/^const couleurs = \[[^\]]*\]/m;
+// la palette écrite par l'élève suit d'une étape à l'autre
+const carry=(i,t)=>{if(M[i].k!==4||!t)return t;for(let j=i-1;j>=0&&M[j].k===4;j--){const p=S.code[j]?.[A]?.match(PAL);if(p)return t.replace(PAL,()=>p[0])}return t};
+const src=f=>S.code[S.cur]?.[f]??carry(S.cur,M[S.cur].c[f])??'';
+let ev={},extra=null,store={};const NB=M.filter(m=>m.k<4).length;const have=()=>FILES.filter(f=>M[S.cur].c[f]);
+
+function paint(){
+  const re=/(\/\/.*)|("[^"]*"|(?<=[(=,[ ])'[^']*'|`[^`]*`)|\b(function|return|const|let|import|export|default|from|async|await|try|catch)\b|(<\/?[A-Za-z]\w*|\/?>)|([{}])/g;
+  $('hi').innerHTML=code.value.split('\n').map((l,i)=>{
+    let o='',p=0;for(const m of l.matchAll(re)){o+=esc(l.slice(p,m.index))+`<span class="${m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'t':'b'}">${esc(m[0])}</span>`;p=m.index+m[0].length}
+    return `<div class="${mark&&l.includes(mark)?'hl ':''}${err.file===tab&&err.line===i+1?'err':''}">${o+esc(l.slice(p))}</div>`}).join('');
+  $('tabs').innerHTML=have().map(f=>`<button data-f="${f}" aria-pressed="${f===tab}" class="${err.file===f?'bad':''}">${f}</button>`).join('');
+}
+const open=f=>{tab=f;code.value=src(f);paint()};
+function route(){
+  const k=M[S.cur].k;document.body.classList.toggle('proj',k===4);$('count').textContent=`${Object.keys(S.done).filter(i=>i<NB).length} sur ${NB} essayés, puis un projet à toi.`;
+  $('route').innerHTML=`<div id="fam">${FAM.map((f,i)=>`<button data-k="${i}" aria-pressed="${i===k}">${f}</button>`).join('')}</div><p>${SUB[k]}</p><div id="items">${M.map((m,i)=>m.k===k?`<button data-i="${i}" class="${S.done[i]?'done':''}" ${i===S.cur?'aria-current="true"':''}>${esc(m.t)}${S.done[i]?' ✓':''}</button>`:'').join('')}</div>`;
+}
+function final(){
+  const f=[['src/renderer/src/App.jsx',''],...Object.entries(VRAI)];
+  return `<h3 style="margin-top:18px">Ton atelier est terminé !</h3><p>Installe-le dans une vraie app. Il te faut un ordinateur avec Node.js et VS Code.</p><ol style="padding-left:22px"><li>Dans un terminal, crée le projet :<pre class="sol">npm create @quick-start/electron@latest mon-atelier -- --template react --skip\ncd mon-atelier\nnpm install</pre></li><li>Ouvre le dossier <code>mon-atelier</code> dans VS Code et remplace le contenu de ces trois fichiers :<div class="row" style="margin-bottom:10px">${f.map(([p],i)=>`<button data-v="${i}">Copier ${p}</button>`).join('')}</div></li><li>Lance ton app :<pre class="sol">npm run dev</pre></li></ol><p><strong>Pour aller plus loin :</strong> ajoute une notification après l’export, un bouton qui copie l’image, ou une palette de saison.</p><pre class="sol" id="vrai" hidden></pre>`;
+}
+function quiz(){
+  const m=M[S.cur],n=M[S.cur+1];$('quiz').hidden=false;
+  $('quiz').innerHTML=`<h3>À retenir</h3><pre class="sol">${esc(m.p)}</pre><p><strong>Quand s’en servir :</strong> ${esc(m.w)}</p>${n?`<button class="${S.done[S.cur]?'main':''}" id="next">${n.k===4&&m.k<4?'Place au projet : ton atelier de pixel art':'Suivant : '+esc(n.t)}</button>`:S.done[S.cur]?final():'<p>Termine cette étape pour obtenir ton app à installer.</p>'}`;
+}
+function drawDisk(){$('disk').hidden=!extra;$('fname').textContent=extra?extra[0]:'';const img=extra&&/^<svg/.test(extra[1]);$('file').hidden=img;$('file').textContent=extra?extra[1]:'';$('shot').hidden=!img;if(img)$('shot').src='data:image/svg+xml,'+encodeURIComponent(extra[1]);$('trip').hidden=!M[S.cur].c[P]}
+const resetDisk=()=>{const d=M[S.cur].d;disk=Array.isArray(d)?JSON.stringify(d):null;again=false;extra=null;store={}};
+function show(i){
+  S.cur=i;save();mark='';err={};const m=M[i];route();resetDisk();$('log').textContent='';
+  $('lesson').innerHTML=`<h2>${esc(m.t)}</h2><p>${m.i}</p><p class="goal"><strong>Essaie :</strong> ${m.g}</p>`;
+  const all=sol(m),fs=[...new Set(m.s.map(x=>x[0]))];
+  $('help').innerHTML=`<details><summary>Un indice</summary><p style="white-space:pre-wrap">${esc(m.h)}</p></details><details><summary>Voir la solution</summary>${fs.map(f=>`<p>Dans <code>${f}</code> :</p><pre class="sol">${esc(f===A?carry(i,all[f]):all[f])}</pre>`).join('')}</details><details open><summary>Comprendre ce code</summary><p>Touche un morceau pour le repérer dans l’éditeur.</p><ul id="read">${m.r.map(([w,a,b],k)=>`<li><button data-r="${k}"><code>${esc(a)}</code></button><span><strong>${w}.</strong> ${esc(b)}</span></li>`).join('')}</ul></details>`;
+  open(m.o);quiz();go();
+}
+function explain(e,file){
+  const t=String(e?.message||e),w=file?`Dans ${file} : `:'',ln=e?.loc?` Regarde vers la ligne ${e.loc.line}.`:'';let m;
+  if(m=t.match(/api\.(\w+) is not a function/))return `Le pont ne connaît pas « ${m[1]} ». Ajoute-le dans preload.js.`;
+  if(m=t.match(/No handler registered for '(.*?)'/))return `Electron ne répond pas à « ${m[1]} ». Vérifie que le nom est le même dans preload.js et main.js.`;
+  if(/reading '\w+'/.test(t)&&/undefined/.test(t)&&!file)return 'La fenêtre ne trouve pas le pont. Vérifie la dernière ligne de preload.js.';
+  if(/ADRESSE/.test(t))return 'L’adresse doit commencer par https://';if(/ENOENT/.test(t))return 'Ce fichier n’existe pas.';
+  if(/could not be cloned/.test(t))return 'Ce message ne peut pas traverser le pont. Il manque peut-être un await.';
+  if(m=t.match(/(\w+) is not defined/))return `${w}le nom « ${m[1]} » n’existe pas. Vérifie l’orthographe et la ligne import.`;
+  if(/#130/.test(t))return 'Une brique utilisée n’existe pas. Vérifie son nom et la ligne import.';
+  if(/BOUCLE/.test(t))return 'Une boucle ne s’arrête jamais, je l’ai coupée.';
+  if(/Too many re-renders|#301/.test(t))return 'La mémoire est modifiée sans arrêt. Dans onClick, il faut () => devant.';
+  if(/Adjacent JSX/.test(t))return w+'plusieurs éléments côte à côte. Entoure-les d’un <div>.'+ln;
+  if(/closing tag|Unterminated JSX|closing fragment/.test(t))return w+'une balise ouverte n’est pas bien refermée.'+ln;
+  if(/Unterminated string/.test(t))return w+'il manque un guillemet ou une apostrophe.'+ln;
+  if(/'await'|"await"|reserved word 'await'/.test(t))return w+'await a besoin du mot async devant la fonction.'+ln;
+  if(/already been declared/.test(t))return w+'le même nom est créé deux fois.'+ln;
+  if(e?.loc)return w+'un signe manque ou est en trop : virgule, accolade, parenthèse ou guillemet.'+ln;
+  return w+'le code se lit bien, mais il plante : '+t;
+}
+function guard({types:t}){return{visitor:{Loop(p){p.ensureBlock();p.get('body').unshiftContainer('body',t.expressionStatement(t.callExpression(t.identifier('__tick'),[])))}}}}
+window.__tick=()=>{if(!ticks)setTimeout(()=>ticks=0);if(++ticks>1e5)throw Error('BOUCLE')};
+const wait=n=>new Promise(r=>setTimeout(r,n));
+const light=i=>[...$('stops').children].forEach((e,k)=>e.classList.toggle('on',k===i));
+const brief=v=>{const s=v===undefined?'':JSON.stringify(v);return s.length>60?s.slice(0,60)+'…':s};
+
+// Electron simulé : mêmes noms et mêmes comportements que le vrai, pour ce que les missions utilisent
+function fakeElectron(id){
+  const handlers={},win={},ears={};
+  const live=f=>(...a)=>id===run?f(...a):undefined,later=()=>setTimeout(check,30);
+  const modal=(p,b,field)=>new Promise(res=>{if(id!==run)return;const d=$('dlg');
+    d.innerHTML=`<div><p>${esc(p)}</p>${field?`<p style="font-weight:400">Fichier : ${esc(field)}</p>`:''}<div class="row">${b.map((x,i)=>`<button data-b="${i}">${esc(x)}</button>`).join('')}</div></div>`;d.hidden=false;d.querySelector('button')?.focus({preventScroll:true});
+    d.onclick=e=>{const k=e.target.dataset.b;if(k===undefined)return;d.hidden=true;res(+k);later()}});
+  const dialog={showMessageBox:async(...a)=>{const o=a.at(-1),b=o.buttons?.length?o.buttons:['OK'];const response=await modal(o.message,b);ev.buttons=b.length;return{response,checkboxChecked:false}},
+    showSaveDialog:async(...a)=>{const n=a.at(-1)?.defaultPath||'sans-titre.txt',k=await modal('Enregistrer sous',['Annuler','Enregistrer'],n);if(!k)ev.cancelled=1;return k?{canceled:false,filePath:'C:\\Users\\toi\\Documents\\'+n}:{canceled:true,filePath:''}}};
+  dialog.showOpenDialog=async(...a)=>{const l=['courses.txt','idees.txt'],k=await modal('Ouvrir',['Annuler',...l]);if(!k)ev.cancelled=1;return k?{canceled:false,filePaths:['C:\\Users\\toi\\Documents\\'+l[k-1]]}:{canceled:true,filePaths:[]}};
+  const toast=(a,b)=>{if(id!==run)return;const t=$('toast');t.innerHTML=`<strong>${esc(a)}</strong>${esc(b)}`;t.hidden=false;clearTimeout(t.t);t.t=setTimeout(()=>t.hidden=true,4000);later()};
+  const shell={openExternal:async u=>{if(!/^\w+:/.test(u))throw Error('ADRESSE');ev.url=u;toast('Ton navigateur s’ouvre',u)},showItemInFolder(){},openPath:async()=>''};
+  let held='';const clipboard={writeText:async t=>{held=String(t);ev.clip=held;later()},readText:async()=>held};
+  class BrowserWindow{constructor(o={}){if(id!==run)return;const w=o.width??800,g=o.height??600;ev.size=[w,g];$('size').textContent=`${w} × ${g}`;$('win').style.maxWidth=Math.max(35,Math.min(100,w/9))+'%';this.webContents=webContents;later()}loadFile(){return Promise.resolve()}loadURL(){return Promise.resolve()}on(){}once(){}show(){}static getAllWindows(){return[]}}
+  class Notification{constructor(o={}){this.o=o}show(){if(id!==run)return;ev.toast=1;ev.note=this.o;const t=$('toast');t.innerHTML=`<strong>${esc(this.o.title??'')}</strong>${esc(this.o.body??'')}`;t.hidden=false;clearTimeout(t.t);t.t=setTimeout(()=>t.hidden=true,4000);later()}}
+  const quit=live(()=>{ev.quit=1;check();root?.unmount();root=null;view.textContent='L’app est fermée. Appuie sur « Relancer l’app » pour la rouvrir.';$('menu').innerHTML=''});
+  const webContents={send:live(async(n,...a)=>{if(!ears[n])$('log').textContent=`« ${n} » envoyé, mais personne n’écoute ce nom`;else{$('log').textContent=`Electron prévient la fenêtre : « ${n} »`;for(const i of[2,1,0]){light(i);await wait(110)}ev.sent=1;ears[n].forEach(f=>f({},...a))}setTimeout(()=>light(-1),500);later()})};
+  const roles={quit:'Quitter',copy:'Copier',paste:'Coller',reload:'Recharger',about:'À propos'};
+  const Menu={buildFromTemplate:t=>{if(!Array.isArray(t))throw Error('le menu attend une liste entre crochets');return t},setApplicationMenu:live(t=>{const m=$('menu');
+    const draw=o=>{m.innerHTML=(t||[]).map((x,i)=>`<button data-m="${i}" aria-expanded="${o===i}">${esc(x.label??'')}</button>`).join('')+(o===undefined?'':`<div>${(t[o].submenu||[]).map((x,i)=>`<button data-l="${i}">${esc(x.label??roles[x.role]??'')}${x.accelerator?`<span>${esc(x.accelerator.replace('CmdOrCtrl','Ctrl'))}</span>`:''}</button>`).join('')}</div>`)};let now;draw();
+    m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if($('msg').className==='bad')say('');if(b.dataset.m!==undefined){now=now===+b.dataset.m?undefined:+b.dataset.m;draw(now);return later()}
+      const x=t[now].submenu[+b.dataset.l];now=undefined;draw();if(x.role==='quit')return quit();x.click?.(x,{webContents},{})}})};
+  const invoke=async(name,...args)=>{
+    const n=++trips,on=i=>n===trips&&id===run&&light(i),log=t=>n===trips&&id===run&&($('log').textContent=t);
+    args=structuredClone(args);
+    log(`Demande « ${name} » ${args.map(brief).join(', ')}`);on(0);await wait(110);on(1);await wait(110);on(2);
+    try{
+      if(!handlers[name])throw Error(`No handler registered for '${name}'`);
+      const v=structuredClone(await handlers[name]({},...args));
+      await wait(110);on(1);await wait(110);on(0);
+      log(v===undefined?`Electron a fini « ${name} », sans réponse à afficher`:`Réponse à « ${name} » : ${brief(v)}`);return v;
+    }catch(e){log(`« ${name} » a échoué`);throw e}finally{setTimeout(()=>on(-1),500)}
+  };
+  const mod={
+    main:{electron:{ipcMain:{handle:(n,f)=>{if(handlers[n])throw Error(`Attempted to register a second handler for '${n}'`);handlers[n]=f},on(){},removeHandler(){}},dialog,Notification,Menu,shell,clipboard,BrowserWindow,app:{quit,getPath:()=>PATH,whenReady:()=>Promise.resolve(),on(){}}},
+      'fs/promises':{readFile:async p=>{const n=p.split('\\').pop();if(n in store)return store[n];throw Error('ENOENT: no such file')},writeFile:async(p,t)=>{if(typeof t!=='string')throw Error('writeFile attend du texte : utilise JSON.stringify');if(!p)throw Error('ENOENT: no such file');if(id!==run)return;if(p.endsWith('notes.json'))disk=t;else{extra=[p.split('\\').pop(),t];store[extra[0]]=t}drawDisk();setTimeout(check)}},path:{join:(...a)=>a.join('\\')}},
+    pre:{electron:{ipcRenderer:{invoke,send(){},on:(n,f)=>{(ears[n]??=[]).push(f)}},contextBridge:{exposeInMainWorld:(k,v)=>{win[k]=v}}}},
+    app:{react:React}
+  };
+  return{win,req:w=>n=>mod[w][n.replace(/^node:/,'')]||(()=>{throw Error(`le module « ${n} » n’existe pas ici`)})()};
+}
+const plain=t=>t.replace(/[“”]/g,'"').replace(/^\s*import\s*\{([^}]*)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm,(a,n,m)=>`const {${n.replace(/\bas\b/g,':')}} = __req(${m});`).replace(/^\s*import\s.*$/gm,'').replace(/^\s*export\s+default\s+(\w+)\s*;?\s*$/gm,'').replace(/export\s+default\s+(?=function)/g,'').replace(/export\s+(?=function|const)/g,'');
+function stop(e,file){err={file,line:e?.loc?.line};paint();view.className='old';say(explain(e,file),'bad')}
+function go(){
+  if(failed)return say('React n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.','bad');
+  if(!ready)return say('React se charge…');
+  const js={};
+  for(const f of FILES)try{js[f]=Babel.transform(plain(src(f)),{presets:['react'],plugins:[guard]}).code}catch(e){return stop(e,f)}
+  err={};paint();drawDisk();view.className='';seen={};ev={};$('menu').innerHTML='';$('size').textContent='– □ ×';$('win').style.maxWidth='';$('dlg').hidden=$('toast').hidden=true;const id=++run;light(-1);
+  const box=(f,args,end='')=>`function(${args}){"use strict";${js[f]}\n;${end}}`;
+  let fns=null;window.__pg=o=>{fns=o};
+  const el=document.createElement('script');
+  el.textContent=`window.__pg({main:${box(E,'__req')},pre:${box(P,'__req,window')},app:${box(A,'__req,window','return typeof App==="undefined"?null:App')}})`;
+  document.body.append(el);el.remove();
+  if(root){root.unmount();root=null}view.textContent='';
+  if(!fns)return say('Le navigateur a refusé de lancer le code.','bad');
+  const fake=fakeElectron(id);let App,at=E;
+  try{fns.main(fake.req('main'));at=P;fns.pre(fake.req('pre'),fake.win);at=A;App=fns.app(fake.req('app'),fake.win)}catch(e){return stop(e,at)}
+  if(!App)return say('Il manque la brique App dans App.jsx.','bad');
+  root=ReactDOM.createRoot(view);say('');
+  root.render(React.createElement(Box,{id},React.createElement(App)));
+  setTimeout(()=>{if(id===run)check(true)},60);
+}
+function check(first){
+  if(!ready||!root||(first!==true&&$('msg').className==='bad'))return;
+  let ok=false,d=[];try{d=[].concat(JSON.parse(disk)||[])}catch{}
+  try{ok=M[S.cur].f(view,seen,{disk:d,again,ev,extra})}catch{}
+  if(ok&&!S.done[S.cur]){S.done[S.cur]=1;save();route();quiz()}
+  if(ok)say('Bravo, c’est ça !','good');
+  else if(first===true&&!$('msg').textContent)say(S.done[S.cur]?'Déjà réussi. Continue à essayer librement.':'Le code fonctionne. À toi d’essayer.');
+}
+const oops=e=>{if(!ready)return;e.preventDefault();say(explain(e.reason||e.error||e.message),'bad')};
+addEventListener('unhandledrejection',oops);addEventListener('error',e=>{if(e.message&&root)oops(e)});
+view.addEventListener('click',()=>{seen.click=1;setTimeout(check,30);if($('msg').className==='bad')say('')},true);
+new MutationObserver(()=>check()).observe(view,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
+view.addEventListener('input',()=>setTimeout(check,30));
+code.addEventListener('input',()=>{(S.code[S.cur]??={})[tab]=code.value;save();mark='';err={};again=false;paint();clearTimeout(timer);timer=setTimeout(go,600)});
+$('tabs').onclick=e=>{const f=e.target.dataset.f;if(f){mark='';open(f)}};
+$('route').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);show(b.dataset.k?M.findIndex(m=>m.k===+b.dataset.k):+b.dataset.i)};
+$('keys').innerHTML=['<','>','/','{','}','(',')','[',']','=','"',"'"].map(k=>`<button data-k="${esc(k)}" aria-label="Insérer ${esc(k)}">${esc(k)}</button>`).join('');
+$('keys').addEventListener('pointerdown',e=>e.preventDefault());
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;code.focus({preventScroll:true});if(!document.execCommand('insertText',false,k)){code.setRangeText(k,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}};
+$('again').onclick=()=>{clearTimeout(timer);again=true;$('log').textContent='L’app a été fermée puis rouverte.';go()};
+$('reset').onclick=()=>{delete S.code[S.cur];save();mark='';clearTimeout(timer);resetDisk();$('log').textContent='';open(tab);go()};
+$('copy').onclick=async()=>{let t='Copié';try{await navigator.clipboard.writeText(code.value)}catch{code.focus();code.select();t='Sélectionné, copie-le'}$('copy').textContent=t;setTimeout(()=>$('copy').textContent='Copier ce fichier',1800)};
+$('help').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const [f,a]=M[S.cur].r[+b.dataset.r];mark=a;open(f);const l=$('hi').querySelector('.hl');if(l)l.scrollIntoView({block:'center'});else say('Ce morceau n’est plus dans ton code.')});
+$('quiz').onclick=async e=>{const v=e.target.dataset.v;if(v!==undefined){const b=e.target,p=b.textContent,t=(+v?Object.values(VRAI)[v-1]:'/* eslint-disable react/prop-types, prettier/prettier */\n'+src(A))+'\n';let m='Copié';try{await navigator.clipboard.writeText(t)}catch{$('vrai').hidden=false;$('vrai').textContent=t;getSelection().selectAllChildren($('vrai'));m='Sélectionné en dessous, copie-le'}b.textContent=m;return setTimeout(()=>b.textContent=p,1800)}
+  if(e.target.id==='next'){show(S.cur+1);scrollTo(0,0)}};
+const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function memo(){const q=flat($('find').value.trim()),l=M.map((m,i)=>[m,i]).filter(([m])=>m.k<4&&flat([m.t,m.p,m.w,m.i.replace(/<[^>]+>/g,''),SUB[m.k]].join(' ')).includes(q));
+  $('memo').innerHTML=l.map(([m,i])=>`<article><h3>${esc(m.t)}<button data-go="${i}" aria-label="Essayer ${esc(m.t)}">Essayer</button></h3><p>${esc(m.w)}</p><pre class="sol">${esc(m.p)}</pre></article>`).join('');$('none').hidden=!!l.length}
+$('find').oninput=memo;memo();$('memo').onclick=e=>{const g=e.target.dataset.go;if(g!==undefined){show(+g);scrollTo(0,0)}};
+function start(d){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+  if(d&&d.code)S={...S,...d};if(!M[S.cur])S.cur=0;show(S.cur);
+  const load=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src='../lib/'+u.split('/').pop();s.onload=a;s.onerror=b;document.head.append(s)});
+  Promise.all([load('react@18.3.1/umd/react.production.min.js').then(()=>load('react-dom@18.3.1/umd/react-dom.production.min.js')),load('@babel/standalone@7.26.4/babel.min.js')]).then(()=>{
+    Box=class extends React.Component{constructor(p){super(p);this.state={}}static getDerivedStateFromError(){return{bad:1}}componentDidCatch(e){if(this.props.id===run)say(explain(e,A),'bad')}render(){return this.state.bad?null:this.props.children}};
+    ready=true;go()}).catch(()=>{failed=true;go()});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+window.__test={M,sol,FILES};
+}
+</script></body></html>

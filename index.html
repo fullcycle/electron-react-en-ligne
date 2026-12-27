@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Apprendre React et Electron</title>
-<meta name="description" content="Trois playgrounds pour apprendre React et Electron en modifiant du code, sans rien installer.">
+<meta name="description" content="Quatre playgrounds pour apprendre React et Electron en modifiant du code, sans rien installer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="lib/polices.css">
 <style>
@@ -24,16 +24,17 @@ li p{margin:6px 0 12px}
 a{display:inline-block;background:var(--go);color:var(--on);font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style></head><body>
-<header><h1>Apprendre React et Electron</h1><p>Change du code et regarde le résultat aussitôt. Rien à installer. Suis les trois étapes dans l’ordre.</p></header>
+<header><h1>Apprendre React et Electron</h1><p>Change du code et regarde le résultat aussitôt. Rien à installer. Suis les quatre étapes dans l’ordre.</p></header>
 <main><ol>
 <li data-k="playground-react-1" data-n="7"><span class="n" aria-hidden="true">1</span><h2>Playground React</h2><p>Tu construis un carnet de notes, morceau par morceau. <span class="etat">7 missions</span></p><a href="react/">Ouvrir React</a></li>
 <li data-k="playground-electron-1" data-n="6"><span class="n" aria-hidden="true">2</span><h2>Playground Electron</h2><p>Ton carnet apprend à enregistrer ses notes dans un fichier. <span class="etat">6 missions</span></p><a href="electron/">Ouvrir Electron</a></li>
 <li data-k="playground-bureau-1" data-n="6"><span class="n" aria-hidden="true">3</span><h2>Playground app de bureau</h2><p>Ton carnet reçoit une confirmation, une notification, un export et un menu. <span class="etat">6 missions</span></p><a href="bureau/">Ouvrir l’app de bureau</a></li>
+<li data-k="essentiels-electron-react-1" data-n="31" data-u="23 exemples et un projet en 8 étapes"><span class="n" aria-hidden="true">4</span><h2>Essentiels Electron et React</h2><p>Tu essaies les 23 outils les plus utilisés, puis tu crées un atelier de pixel art à installer sur ton ordinateur. <span class="etat">23 exemples et un projet en 8 étapes</span></p><a href="essentiels/">Ouvrir les essentiels</a></li>
 </ol><p class="etat">Ta progression reste sur cet appareil, dans ce navigateur.</p></main>
 <script>
 const maj=()=>document.querySelectorAll('li[data-k]').forEach(li=>{
   let f=0;try{f=Object.keys(JSON.parse(localStorage.getItem(li.dataset.k))?.done||{}).length}catch{}
   const n=+li.dataset.n;li.classList.toggle('fini',f>=n);
-  li.querySelector('.etat').textContent=f?`${f} mission${f>1?'s':''} sur ${n} réussie${f>1?'s':''}`:`${n} missions`});
+  const u=li.dataset.u;li.querySelector('.etat').textContent=u?(f?`${f} sur ${n} réussi${f>1?'s':''}`:u):f?`${f} mission${f>1?'s':''} sur ${n} réussie${f>1?'s':''}`:`${n} missions`});
 addEventListener('pageshow',maj);maj();
 </script></body></html>
