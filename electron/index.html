@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Playground Electron</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/polices.css">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123240);--land:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#fff,#142a35);--ink:light-dark(#13242e,#e9f1f0);--soft:light-dark(#44565f,#a9bcc2);--line:light-dark(#c9cdbb,#2d4753);--brown:light-dark(#9a4a14,#e6a273);--go:light-dark(#c40f70,#ff7abb);--on:light-dark(#fff,#2a0418);--blue:light-dark(#0b5c7a,#7fd0ea);--hl:light-dark(#ffe3f1,#4a1c36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif}
+header{background:var(--sea);padding:22px max(16px,4vw) 14px}
+header>*,main{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;margin:0 0 4px}
+header p{margin:0 auto 12px;max-width:1240px}
+#route{display:flex;justify-content:space-between;position:relative;padding:0;list-style:none;margin-bottom:0}
+#route::before{content:"";position:absolute;left:22px;right:22px;top:20px;height:4px;background:var(--go)}
+#route li{flex:0 0 44px;position:relative}
+#route button{width:44px;height:44px;border-radius:50%;padding:0;border:4px solid var(--go);background:var(--card);color:var(--ink);font-weight:800}
+#route .done{background:var(--go);color:var(--on)}
+#route [aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+main{padding:22px max(16px,4vw) 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+h2{font-size:27px;line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:66ch}
+.goal{background:var(--hl);padding:12px 14px;border-radius:8px;margin:0}
+button{font:600 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{background:var(--go);border-color:var(--go);color:var(--on)}
+code{font-family:"Overpass Mono",monospace;font-size:.94em;overflow-wrap:anywhere}
+#work{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#view{position:sticky;top:8px;z-index:3;align-self:start}
+#win{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;color:#13242e;color-scheme:light;box-shadow:0 6px 0 #13242e22}
+#bar{background:#13242e;color:#fff;padding:5px 12px;font-size:14px;display:flex;justify-content:space-between}
+#root{padding:14px 16px;min-height:88px;max-height:24vh;overflow:auto}
+#root.old{opacity:.35}
+#root h1,#root h2{font-size:24px;margin:0 0 6px;overflow-wrap:anywhere}#root p{margin:0 0 8px}#root ul{margin:8px 0 0;padding-left:22px}
+#root button{background:#e4f3f8;color:#13242e;border-color:#0b5c7a;margin:0 6px 6px 0}
+#root input{font:16px Overpass,sans-serif;padding:9px;border:2px solid #0b5c7a;border-radius:8px;max-width:100%;margin:0 6px 8px 0;background:#fff;color:#13242e}
+#msg{background:var(--land);border-radius:0 0 8px 8px;padding:7px 2px;font-size:15px;min-height:38px}
+#msg.bad{color:var(--brown);font-weight:600}#msg.good{color:var(--go);font-weight:800}
+#ed{display:grid;border:2px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden}
+#ed>*{grid-area:1/1;margin:0;padding:12px 10px 12px 40px;border:0;font:16px/1.6 "Overpass Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0;tab-size:2}
+#hi{counter-reset:l;pointer-events:none}
+#hi div{min-height:1.6em;position:relative;counter-increment:l}
+#hi div::before{content:counter(l);position:absolute;left:-32px;color:var(--soft);font-size:13px}
+#hi .hl{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}#hi .err{text-decoration:underline wavy var(--brown);text-underline-offset:4px}
+#hi .s{color:var(--brown)}#hi .k{color:var(--go)}#hi .t{color:var(--blue)}#hi .b{font-weight:600}
+#code{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#keys button{flex:1 0 44px;padding:6px;font-family:"Overpass Mono",monospace}
+#read{list-style:none;padding:0;margin:0}
+#read li{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+#read button{justify-self:start;text-align:left;color:var(--blue);padding:6px 10px}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+pre.sol{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;overflow-x:auto;margin:0 0 10px;font:15px/1.5 "Overpass Mono",monospace}
+#quiz{background:var(--sea);border-radius:10px;padding:16px}
+#quiz .row{flex-direction:column;align-items:stretch}#quiz .row button{text-align:left}
+#quiz .yes{border-color:var(--go);background:var(--hl)}#quiz .no{opacity:.6}
+#hi .c{color:var(--soft)}
+#trip{background:var(--land);padding-top:8px}
+#stops{list-style:none;display:flex;justify-content:space-between;gap:26px;margin:0;padding:0;font:600 14px/1.2 "Overpass Mono",monospace;position:relative}
+#stops::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:4px;background:var(--go)}
+#stops li{position:relative;flex:1;text-align:center;border:3px solid var(--go);border-radius:8px;padding:5px 2px;background:var(--card)}
+#stops small{display:block;font:13px/1.2 Overpass,sans-serif;color:var(--soft)}
+#stops .on{background:var(--go);color:var(--on)}#stops .on small{color:var(--on)}
+#log{margin:4px 0 0;font-size:14px;min-height:22px;overflow-wrap:anywhere}
+#disk{background:var(--sea);padding:6px 10px;border-radius:8px;font-size:14px;margin-top:4px}
+#tabs{display:flex;gap:4px}#tabs button{border-radius:8px 8px 0 0;border-bottom:0;padding:6px 10px;font:600 14px "Overpass Mono",monospace}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}#tabs .bad{text-decoration:underline wavy var(--brown)}
+#ed{border-top-left-radius:0}
+[hidden]{display:none!important}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px}#work{display:contents}#view{grid-column:2;grid-row:1/span 4;top:20px}main section:not(#view){grid-column:1}#root{min-height:240px;max-height:60vh}}
+</style></head><body>
+<header><p style="margin-bottom:4px"><a href="../" style="color:var(--ink);display:inline-block;padding:8px 0">Tous les playgrounds</a></p><h1>Playground Electron</h1><p>Ton carnet de notes apprend à enregistrer. Electron est simulé ici, tu ne peux rien abîmer.</p><ol id="route"></ol></header>
+<main>
+<section id="lesson"></section>
+<div id="work"><section id="view" aria-label="Résultat"><div id="win"><div id="bar"><span>mon-app</span><span aria-hidden="true">– □ ×</span></div><div id="root"></div></div><div id="trip"><ol id="stops"><li>App.jsx<small>la fenêtre</small></li><li>preload.js<small>le pont</small></li><li>main.js<small>Electron</small></li></ol><p id="log"></p></div><div id="disk" hidden><strong>notes.json</strong> <code id="file"></code></div><div id="msg" role="status">React se charge…</div></section>
+<section aria-label="Éditeur"><h3>Ton code</h3><div id="tabs" role="group" aria-label="Fichiers"></div>
+<div id="ed"><pre id="hi" aria-hidden="true"></pre><textarea id="code" aria-label="Code à modifier" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+<div class="row" id="keys" aria-label="Touches utiles"></div>
+<div class="row"><button id="again">Relancer l’app</button><button id="reset">Recommencer</button><button id="copy">Copier ce fichier</button></div></section></div>
+<section><div id="quiz" hidden></div><div id="help"></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const txt=e=>e?e.textContent.trim():'';
+const A='App.jsx',P='preload.js',E='main.js';
+const pre=api=>`import { contextBridge, ipcRenderer } from 'electron'
+
+const api = {
+${api}
+}
+
+contextBridge.exposeInMainWorld('api', api)`;
+const ask=(fn,arg)=>`import { useState } from 'react'
+
+function App() {
+  const [reponse, setReponse] = useState('')
+
+  async function demander() {
+    setReponse(await window.api.${fn}())
+  }
+
+  return (
+    <div>
+      <button onClick={demander}>Demander</button>
+      <p>{reponse}</p>
+    </div>
+  )
+}
+
+export default App`;
+const hello=wait=>`import { useState } from 'react'
+
+function App() {
+  const [prenom, setPrenom] = useState('')
+  const [reponse, setReponse] = useState('')
+
+  async function envoyer() {
+    const texte = ${wait}window.api.saluer(prenom)
+    setReponse(\`Réponse : \${texte}\`)
+  }
+
+  return (
+    <div>
+      <input
+        placeholder="Ton prénom"
+        value={prenom}
+        onChange={(e) => setPrenom(e.target.value)}
+      />
+      <button onClick={envoyer}>Envoyer</button>
+      <p>{reponse}</p>
+    </div>
+  )
+}
+
+export default App`;
+const carnet=(imp,load)=>`import { ${imp} } from 'react'
+
+function App() {
+  const [texte, setTexte] = useState('')
+  const [notes, setNotes] = useState([])
+${load}
+  async function ajouter() {
+    const liste = [...notes, texte]
+    setNotes(liste)
+    setTexte('')
+    await window.api.enregistrer(liste)
+  }
+
+  return (
+    <div>
+      <input
+        placeholder="Nouvelle note"
+        value={texte}
+        onChange={(e) => setTexte(e.target.value)}
+      />
+      <button onClick={ajouter}>Ajouter</button>
+      <ul>
+        {notes.map((note, i) => <li key={i}>{note}</li>)}
+      </ul>
+    </div>
+  )
+}
+
+export default App`;
+const files=(body,lire)=>`import { app, ipcMain } from 'electron'
+import { ${lire?'readFile, ':''}writeFile } from 'fs/promises'
+import { join } from 'path'
+
+const fichier = join(app.getPath('userData'), 'notes.json')
+
+${lire?`ipcMain.handle('lire', async () => {
+  try {
+    return JSON.parse(await readFile(fichier, 'utf8'))
+  } catch {
+    return []
+  }
+})
+
+`:''}ipcMain.handle('enregistrer', async (event, notes) => {
+${body}
+})`;
+const WRITE='  await writeFile(fichier, JSON.stringify(notes))';
+// Champs : o fichier ouvert, d disque de départ, c fichiers, s solution [fichier, avant, après], les autres comme dans la partie 1
+const M=[
+{t:'Faire parler Electron',o:E,i:'Une app Electron a deux côtés. La fenêtre affiche, avec React. Electron agit sur l’ordinateur. Entre les deux, un pont fait passer les messages. Appuie sur Demander et suis le trajet.',
+g:'Dans <code>main.js</code>, change la réponse d’Electron, puis appuie sur <strong>Demander</strong>.',
+c:{[A]:ask('demander'),[P]:pre("  demander: () => ipcRenderer.invoke('demander')"),[E]:`import { ipcMain } from 'electron'
+
+ipcMain.handle('demander', () => {
+  return 'Bonjour, ici Electron'
+})`},s:[[E,'Bonjour, ici Electron','Je suis prêt']],
+h:'Le texte est entre apostrophes, après return. S’il contient une apostrophe, entoure-le de guillemets doubles.',
+r:[[A,'window.api.demander()','La fenêtre demande quelque chose au pont.'],[P,'ipcRenderer.invoke','Le pont transmet la demande à Electron, sous le nom demander.'],[E,'ipcMain.handle','Electron attend les demandes qui portent ce nom, et renvoie une réponse.']],
+q:'Pourquoi la fenêtre ne fait-elle pas tout elle-même ?',a:['React est trop lent','Par sécurité, elle n’a pas accès à l’ordinateur','Pour écrire moins de code'],ok:1,w:'La fenêtre est comme une page web : elle ne touche pas à tes fichiers. Le pont ne laisse passer que ce que tu autorises.',
+v:'Dans <code>mon-app</code>, ces fichiers sont <code>src/renderer/src/App.jsx</code>, <code>src/preload/index.js</code> et <code>src/main/index.js</code>. Ouvre-les juste pour les repérer, tu les modifieras à la mission 6.',
+f:r=>{const x=txt(r.querySelector('p'));return x&&x!=='Bonjour, ici Electron'}},
+{t:'Compléter le pont',o:P,i:'Electron sait donner l’heure et la fenêtre la demande. Mais le pont ne connaît pas encore cette demande. Appuie sur Demander pour voir l’erreur.',
+g:'Dans <code>preload.js</code>, ajoute <code>heure</code> à la liste, puis appuie sur <strong>Demander</strong>.',
+c:{[A]:ask('heure'),[P]:pre("  demander: () => ipcRenderer.invoke('demander')"),[E]:`import { ipcMain } from 'electron'
+
+ipcMain.handle('demander', () => {
+  return 'Bonjour, ici Electron'
+})
+
+ipcMain.handle('heure', () => {
+  return new Date().toLocaleTimeString('fr')
+})`},s:[[P,"invoke('demander')","invoke('demander'),\n  heure: () => ipcRenderer.invoke('heure')"]],
+h:'Copie la ligne demander juste en dessous et remplace les deux mots demander par heure. Mets une virgule à la fin de la première ligne.',
+r:[[P,'const api','La liste de tout ce que la fenêtre a le droit de demander.'],[P,'exposeInMainWorld','Rend cette liste disponible dans la fenêtre, sous le nom window.api.']],
+q:'Combien de fichiers faut-il toucher pour créer une nouvelle demande ?',a:['Un seul','Deux','Les trois'],ok:2,w:'La fenêtre demande, le pont transmet, Electron répond. Si ça ne marche pas, vérifie les trois.',
+v:'Dans <code>src/preload/index.js</code>, tu trouveras la ligne <code>const api = {}</code>. C’est cette liste, encore vide.',
+f:r=>/\d{1,2}\D\d\d/.test(txt(r.querySelector('p')))},
+{t:'Envoyer une information',o:E,i:'Une demande peut transporter une information, comme une prop. Ici le prénom traverse le pont, mais Electron n’en fait rien.',
+g:'Dans <code>main.js</code>, fais répondre Electron avec le prénom reçu. Tape ensuite un prénom et appuie sur <strong>Envoyer</strong>.',
+c:{[A]:hello('await '),[P]:pre("  saluer: (prenom) => ipcRenderer.invoke('saluer', prenom)"),[E]:`import { ipcMain } from 'electron'
+
+ipcMain.handle('saluer', (event, prenom) => {
+  return 'Bonjour'
+})`},s:[[E,"'Bonjour'","'Bonjour ' + prenom"]],
+h:'Le signe + colle deux textes. Écris une espace après Bonjour, avant l’apostrophe, puis + prenom.',
+r:[[A,'saluer(prenom)','La fenêtre envoie le prénom avec sa demande.'],[P,'(prenom) =>','Le pont reçoit le prénom et le fait suivre.'],[E,'(event, prenom)','event décrit la demande et vient toujours en premier. L’information arrive ensuite.']],
+q:'Que contiendrait prenom si on oubliait event ?',a:['Le prénom quand même','La description de la demande, pas le prénom','Rien, l’app plante'],ok:1,w:'Electron remplit les places dans l’ordre. La première est toujours event.',
+v:'Rien à recopier pour cette mission. Retiens l’ordre : <code>event</code> d’abord, l’information ensuite.',
+f:r=>{const e=r.querySelector('input');return e&&e.value.trim()&&txt(r.querySelector('p')).includes(e.value.trim())}},
+{t:'Attendre la réponse',o:A,i:'Un message met un petit moment à faire l’aller-retour. Sans attendre, la fenêtre affiche une promesse de réponse, pas la réponse. Tape un prénom et envoie pour voir.',
+g:'Dans <code>App.jsx</code>, ajoute <code>await</code> au bon endroit, puis renvoie ton prénom.',
+c:{[A]:hello(''),[P]:pre("  saluer: (prenom) => ipcRenderer.invoke('saluer', prenom)"),[E]:`import { ipcMain } from 'electron'
+
+ipcMain.handle('saluer', (event, prenom) => {
+  return 'Bonjour ' + prenom
+})`},s:[[A,'= window.api','= await window.api']],
+h:'await veut dire « attends ». Place-le juste avant window.api.saluer(prenom).',
+r:[[A,'async function','async annonce que cette fonction va devoir attendre quelque chose.'],[A,'window.api.saluer','Renvoie tout de suite une promesse. La vraie réponse arrive plus tard.']],
+q:'Tu vois [object Promise] à l’écran. Que manque-t-il ?',a:['Un await','Une accolade','Le pont'],ok:0,w:'Une Promise est une réponse pas encore arrivée. await attend qu’elle arrive.',
+v:'Règle simple : devant chaque <code>window.api.…</code> dont tu veux la réponse, mets <code>await</code>, et <code>async</code> devant la fonction.',
+f:r=>{const e=r.querySelector('input'),x=txt(r.querySelector('p'));return e&&e.value.trim()&&x.includes('Bonjour')&&x.includes(e.value.trim())}},
+{t:'Enregistrer dans un fichier',o:E,d:1,i:'Retour au carnet. La fenêtre envoie déjà les notes à Electron, mais il ne les écrit nulle part. Le cadre notes.json montre le fichier sur le disque.',
+g:'Dans <code>main.js</code>, remplace la ligne grise par <code>await writeFile(fichier, JSON.stringify(notes))</code>. Ajoute ensuite une note.',
+c:{[A]:carnet('useState',''),[P]:pre("  enregistrer: (notes) => ipcRenderer.invoke('enregistrer', notes)"),[E]:files('  // ici, écrire les notes dans le fichier')},s:[[E,'  // ici, écrire les notes dans le fichier',WRITE]],
+h:'Efface toute la ligne qui commence par // et écris la nouvelle à la place, entre les deux accolades.',
+r:[[E,"app.getPath('userData')",'Le dossier que Windows réserve à ton app.'],[E,'writeFile }','L’outil qui écrit dans un fichier.'],[E,'// ici','Deux barres : un commentaire pour les humains, l’ordinateur l’ignore.'],[A,'enregistrer(liste)','Envoie toute la liste à Electron après chaque ajout.']],
+q:'À quoi sert JSON.stringify ?',a:['À transformer la liste en texte','À compresser le fichier','À trier les notes'],ok:0,w:'Un fichier ne contient que du texte. JSON est une façon d’écrire une liste sous forme de texte.',
+v:'Tu recopieras tout à la prochaine mission, quand le carnet saura aussi relire ses notes.',
+f:(r,z,x)=>{const l=[...r.querySelectorAll('li')].map(txt).filter(Boolean);return l.length&&x.disk.includes(l[l.length-1])}},
+{t:'Retrouver ses notes',o:A,d:['Acheter du pain'],i:'Une note est déjà dans le fichier, pourtant le carnet s’ouvre vide. Electron sait lire le fichier : il reste à le lui demander au démarrage.',
+g:'Dans <code>App.jsx</code>, remplace la ligne grise par le code de l’indice. Ajoute une note, puis appuie sur <strong>Relancer l’app</strong> : elle doit être encore là.',
+c:{[A]:carnet('useState, useEffect','\n  // ici, demander les notes au démarrage\n'),[P]:pre("  lire: () => ipcRenderer.invoke('lire'),\n  enregistrer: (notes) => ipcRenderer.invoke('enregistrer', notes)"),[E]:files(WRITE,1)},s:[[A,'  // ici, demander les notes au démarrage','  useEffect(() => {\n    window.api.lire().then(setNotes)\n  }, [])']],
+h:'useEffect(() => {\n  window.api.lire().then(setNotes)\n}, [])',
+r:[[A,'useEffect }','L’outil React qui lance une action après l’affichage.'],[E,"handle('lire'",'Lit le fichier et transforme le texte en liste.'],[E,'catch','Au tout premier lancement, le fichier n’existe pas : on renvoie une liste vide.']],
+q:'Dans useEffect, que veut dire le [] à la fin ?',a:['Une liste de notes vide','Lance l’action une seule fois, au démarrage','Efface les notes'],ok:1,w:'Sans ces crochets, l’action se relancerait à chaque affichage.',
+v:`C’est le moment de tout installer dans <code>mon-app</code>. Garde une copie de tes fichiers avant.</p><ol><li><code>src/preload/index.js</code> : en haut, remplace <code>{ contextBridge }</code> par <code>{ contextBridge, ipcRenderer }</code>. Remplace ensuite <code>const api = {}</code> par la liste <code>const api = { … }</code> du playground.</li><li><code>src/main/index.js</code> : en haut, ajoute seulement <code>import { readFile, writeFile } from 'fs/promises'</code>, les autres imports y sont déjà. Tout en bas, colle le reste, à partir de <code>const fichier</code>.</li><li><code>src/renderer/src/App.jsx</code> : remplace tout par ton <code>App.jsx</code> d’ici.</li><li>Dans le terminal, arrête l’app avec Ctrl+C et relance <code>npm run dev</code>.</li></ol><p>`,
+f:(r,z,x)=>{const l=[...r.querySelectorAll('li')].map(txt);return x.again&&x.disk.some(n=>n!=='Acheter du pain')&&x.disk.every(n=>l.includes(n))}}
+];
+const sol=m=>{const c={...m.c};for(const [f,a,b] of m.s)c[f]=c[f].replace(a,()=>b);return c};
+const KEY='playground-electron-1',FILES=[A,P,E],PATH='C:\\Users\\toi\\AppData\\Roaming\\mon-app';
+let S={cur:0,code:{},done:{}},tab=A,root,Box,timer,seen={},ready=false,failed=false,mark='',err={},run=0,ticks=0,disk=null,again=false,trips=0;
+const code=$('code'),view=$('root');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
+const src=f=>S.code[S.cur]?.[f]??M[S.cur].c[f];
+
+function paint(){
+  const re=/(\/\/.*)|("[^"]*"|(?<=[(=,[ ])'[^']*'|`[^`]*`)|\b(function|return|const|let|import|export|default|from|async|await|try|catch)\b|(<\/?[A-Za-z]\w*|\/?>)|([{}])/g;
+  $('hi').innerHTML=code.value.split('\n').map((l,i)=>{
+    let o='',p=0;for(const m of l.matchAll(re)){o+=esc(l.slice(p,m.index))+`<span class="${m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'t':'b'}">${esc(m[0])}</span>`;p=m.index+m[0].length}
+    return `<div class="${mark&&l.includes(mark)?'hl ':''}${err.file===tab&&err.line===i+1?'err':''}">${o+esc(l.slice(p))}</div>`}).join('');
+  $('tabs').innerHTML=FILES.map(f=>`<button data-f="${f}" aria-pressed="${f===tab}" class="${err.file===f?'bad':''}">${f}</button>`).join('');
+}
+const open=f=>{tab=f;code.value=src(f);paint()};
+function route(){
+  $('route').innerHTML=M.map((m,i)=>`<li><button data-i="${i}" class="${S.done[i]?'done':''}" ${i===S.cur?'aria-current="step"':''} aria-label="Mission ${i+1} : ${esc(m.t)}${S.done[i]?', réussie':''}">${i+1}</button></li>`).join('');
+}
+function quiz(){
+  const m=M[S.cur],q=$('quiz');q.hidden=!S.done[S.cur];if(q.hidden)return;
+  q.innerHTML=`<h3>Mission réussie. Une question pour vérifier</h3><p>${esc(m.q)}</p><div class="row">${m.a.map((a,i)=>`<button data-a="${i}">${esc(a)}</button>`).join('')}</div><p id="why" role="status" style="margin-top:10px"></p>${S.cur===M.length-1?'<p>Ton carnet enregistre et retrouve ses notes. Ouvre « Le refaire dans VS Code » ci-dessous pour l’installer dans ta vraie app.</p><a href="../bureau/">La suite : Playground app de bureau</a>':'<button class="main" id="next">Mission suivante</button>'}`;
+}
+function drawDisk(){$('disk').hidden=!M[S.cur].d;$('file').textContent=disk===null?'n’existe pas encore':disk}
+const resetDisk=()=>{const d=M[S.cur].d;disk=Array.isArray(d)?JSON.stringify(d):null;again=false};
+function show(i){
+  S.cur=i;save();mark='';err={};const m=M[i];route();resetDisk();$('log').textContent='';
+  $('lesson').innerHTML=`<h2>${i+1}. ${esc(m.t)}</h2><p>${m.i}</p><p class="goal"><strong>À toi :</strong> ${m.g}</p>`;
+  const [f]=m.s[0],s=sol(m)[f];
+  $('help').innerHTML=`<details><summary>Un indice</summary><p style="white-space:pre-wrap">${esc(m.h)}</p></details><details><summary>Voir la solution</summary><p>Dans <code>${f}</code> :</p><pre class="sol">${esc(s)}</pre></details><details open><summary>Comprendre ce code</summary><p>Touche un morceau pour le repérer dans l’éditeur.</p><ul id="read">${m.r.map(([w,a,b],k)=>`<li><button data-r="${k}"><code>${esc(a)}</code></button><span><strong>${w}.</strong> ${esc(b)}</span></li>`).join('')}</ul></details><details><summary>Le refaire dans VS Code</summary><p>${m.v}</p></details>`;
+  open(m.o);quiz();go();
+}
+function explain(e,file){
+  const t=String(e?.message||e),w=file?`Dans ${file} : `:'',ln=e?.loc?` Regarde vers la ligne ${e.loc.line}.`:'';let m;
+  if(m=t.match(/api\.(\w+) is not a function/))return `Le pont ne connaît pas « ${m[1]} ». Ajoute-le dans preload.js.`;
+  if(m=t.match(/No handler registered for '(.*?)'/))return `Electron ne répond pas à « ${m[1]} ». Vérifie que le nom est le même dans preload.js et main.js.`;
+  if(/reading '\w+'/.test(t)&&/undefined/.test(t)&&!file)return 'La fenêtre ne trouve pas le pont. Vérifie la dernière ligne de preload.js.';
+  if(/could not be cloned/.test(t))return 'Ce message ne peut pas traverser le pont. Il manque peut-être un await.';
+  if(m=t.match(/(\w+) is not defined/))return `${w}le nom « ${m[1]} » n’existe pas. Vérifie l’orthographe et la ligne import.`;
+  if(/BOUCLE/.test(t))return 'Une boucle ne s’arrête jamais, je l’ai coupée.';
+  if(/Too many re-renders|#301/.test(t))return 'La mémoire est modifiée sans arrêt. Dans onClick, il faut () => devant.';
+  if(/Adjacent JSX/.test(t))return w+'plusieurs éléments côte à côte. Entoure-les d’un <div>.'+ln;
+  if(/closing tag|Unterminated JSX|closing fragment/.test(t))return w+'une balise ouverte n’est pas bien refermée.'+ln;
+  if(/Unterminated string/.test(t))return w+'il manque un guillemet ou une apostrophe.'+ln;
+  if(/'await'|"await"|reserved word 'await'/.test(t))return w+'await a besoin du mot async devant la fonction.'+ln;
+  if(/already been declared/.test(t))return w+'le même nom est créé deux fois.'+ln;
+  if(e?.loc)return w+'un signe manque ou est en trop : virgule, accolade, parenthèse ou guillemet.'+ln;
+  return w+'le code se lit bien, mais il plante : '+t;
+}
+function guard({types:t}){return{visitor:{Loop(p){p.ensureBlock();p.get('body').unshiftContainer('body',t.expressionStatement(t.callExpression(t.identifier('__tick'),[])))}}}}
+window.__tick=()=>{if(!ticks)setTimeout(()=>ticks=0);if(++ticks>1e5)throw Error('BOUCLE')};
+const wait=n=>new Promise(r=>setTimeout(r,n));
+const light=i=>[...$('stops').children].forEach((e,k)=>e.classList.toggle('on',k===i));
+const brief=v=>{const s=v===undefined?'':JSON.stringify(v);return s.length>60?s.slice(0,60)+'…':s};
+
+// Electron simulé : mêmes noms et mêmes comportements que le vrai, pour ce que les missions utilisent
+function fakeElectron(id){
+  const handlers={},win={};
+  const invoke=async(name,...args)=>{
+    const n=++trips,on=i=>n===trips&&id===run&&light(i),log=t=>n===trips&&id===run&&($('log').textContent=t);
+    args=structuredClone(args);
+    log(`Demande « ${name} » ${args.map(brief).join(', ')}`);on(0);await wait(110);on(1);await wait(110);on(2);
+    try{
+      if(!handlers[name])throw Error(`No handler registered for '${name}'`);
+      const v=structuredClone(await handlers[name]({},...args));
+      await wait(110);on(1);await wait(110);on(0);
+      log(v===undefined?`Electron a fini « ${name} », sans réponse à afficher`:`Réponse à « ${name} » : ${brief(v)}`);return v;
+    }catch(e){log(`« ${name} » a échoué`);throw e}finally{setTimeout(()=>on(-1),500)}
+  };
+  const mod={
+    main:{electron:{ipcMain:{handle:(n,f)=>{if(handlers[n])throw Error(`Attempted to register a second handler for '${n}'`);handlers[n]=f},on(){}},app:{getPath:()=>PATH,whenReady:()=>Promise.resolve(),on(){}}},
+      'fs/promises':{readFile:async()=>{if(disk===null)throw Error('ENOENT: no such file');return disk},writeFile:async(p,t)=>{if(typeof t!=='string')throw Error('writeFile attend du texte : utilise JSON.stringify');if(id!==run)return;disk=t;drawDisk();setTimeout(check)}},path:{join:(...a)=>a.join('\\')}},
+    pre:{electron:{ipcRenderer:{invoke,send(){}},contextBridge:{exposeInMainWorld:(k,v)=>{win[k]=v}}}},
+    app:{react:React}
+  };
+  return{win,req:w=>n=>mod[w][n.replace(/^node:/,'')]||(()=>{throw Error(`le module « ${n} » n’existe pas ici`)})()};
+}
+const plain=t=>t.replace(/[“”]/g,'"').replace(/^\s*import\s*\{([^}]*)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm,(a,n,m)=>`const {${n.replace(/\bas\b/g,':')}} = __req(${m});`).replace(/^\s*import\s.*$/gm,'').replace(/^\s*export\s+default\s+(\w+)\s*;?\s*$/gm,'').replace(/export\s+default\s+(?=function)/g,'').replace(/export\s+(?=function|const)/g,'');
+function stop(e,file){err={file,line:e?.loc?.line};paint();view.className='old';say(explain(e,file),'bad')}
+function go(){
+  if(failed)return say('React n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.','bad');
+  if(!ready)return say('React se charge…');
+  const js={};
+  for(const f of FILES)try{js[f]=Babel.transform(plain(src(f)),{presets:['react'],plugins:[guard]}).code}catch(e){return stop(e,f)}
+  err={};paint();drawDisk();view.className='';seen={};const id=++run;light(-1);
+  const box=(f,args,end='')=>`function(${args}){"use strict";${js[f]}\n;${end}}`;
+  let fns=null;window.__pg=o=>{fns=o};
+  const el=document.createElement('script');
+  el.textContent=`window.__pg({main:${box(E,'__req')},pre:${box(P,'__req,window')},app:${box(A,'__req,window','return typeof App==="undefined"?null:App')}})`;
+  document.body.append(el);el.remove();
+  if(root){root.unmount();root=null}view.textContent='';
+  if(!fns)return say('Le navigateur a refusé de lancer le code.','bad');
+  const fake=fakeElectron(id);let App,at=E;
+  try{fns.main(fake.req('main'));at=P;fns.pre(fake.req('pre'),fake.win);at=A;App=fns.app(fake.req('app'),fake.win)}catch(e){return stop(e,at)}
+  if(!App)return say('Il manque la brique App dans App.jsx.','bad');
+  root=ReactDOM.createRoot(view);say('');
+  root.render(React.createElement(Box,{id},React.createElement(App)));
+  setTimeout(()=>{if(id===run)check(true)},60);
+}
+function check(first){
+  if(!ready||!root||(first!==true&&$('msg').className==='bad'))return;
+  let ok=false,d=[];try{d=[].concat(JSON.parse(disk)||[])}catch{}
+  try{ok=M[S.cur].f(view,seen,{disk:d,again})}catch{}
+  if(ok&&!S.done[S.cur]){S.done[S.cur]=1;save();route();quiz()}
+  if(ok)say('Objectif atteint ! La question est sous le code.','good');
+  else if(first===true&&!$('msg').textContent)say(S.done[S.cur]?'Mission déjà réussie. Continue à essayer librement.':'Le code fonctionne. L’objectif n’est pas encore atteint.');
+}
+const oops=e=>{if(!ready)return;e.preventDefault();say(explain(e.reason||e.error||e.message),'bad')};
+addEventListener('unhandledrejection',oops);addEventListener('error',e=>{if(e.message&&root)oops(e)});
+view.addEventListener('click',()=>{if($('msg').className==='bad')say('')},true);
+new MutationObserver(()=>check()).observe(view,{childList:true,subtree:true,characterData:true});
+view.addEventListener('input',()=>setTimeout(check,30));
+code.addEventListener('input',()=>{(S.code[S.cur]??={})[tab]=code.value;save();mark='';err={};again=false;paint();clearTimeout(timer);timer=setTimeout(go,600)});
+$('tabs').onclick=e=>{const f=e.target.dataset.f;if(f){mark='';open(f)}};
+$('route').onclick=e=>{const b=e.target.closest('button');if(b){clearTimeout(timer);show(+b.dataset.i)}};
+$('keys').innerHTML=['<','>','/','{','}','(',')','[',']','=','"',"'"].map(k=>`<button data-k="${esc(k)}" aria-label="Insérer ${esc(k)}">${esc(k)}</button>`).join('');
+$('keys').addEventListener('pointerdown',e=>e.preventDefault());
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;code.focus({preventScroll:true});if(!document.execCommand('insertText',false,k)){code.setRangeText(k,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}};
+$('again').onclick=()=>{clearTimeout(timer);again=true;$('log').textContent='L’app a été fermée puis rouverte.';go()};
+$('reset').onclick=()=>{delete S.code[S.cur];save();mark='';clearTimeout(timer);resetDisk();$('log').textContent='';open(tab);go()};
+$('copy').onclick=async()=>{let t='Copié';try{await navigator.clipboard.writeText(code.value)}catch{code.focus();code.select();t='Sélectionné, copie-le'}$('copy').textContent=t;setTimeout(()=>$('copy').textContent='Copier ce fichier',1800)};
+$('help').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const [f,a]=M[S.cur].r[+b.dataset.r];mark=a;open(f);const l=$('hi').querySelector('.hl');if(l)l.scrollIntoView({block:'center'});else say('Ce morceau n’est plus dans ton code.')});
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='next'){show(S.cur+1);return scrollTo(0,0)}
+  const m=M[S.cur],i=+b.dataset.a,ok=i===m.ok;b.classList.add(ok?'yes':'no');$('why').textContent=ok?'Oui. '+m.w:'Pas tout à fait, essaie une autre réponse.'});
+function start(d){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+  if(d&&d.code)S={...S,...d};if(!M[S.cur])S.cur=0;show(S.cur);
+  const load=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src='../lib/'+u.split('/').pop();s.onload=a;s.onerror=b;document.head.append(s)});
+  Promise.all([load('react@18.3.1/umd/react.production.min.js').then(()=>load('react-dom@18.3.1/umd/react-dom.production.min.js')),load('@babel/standalone@7.26.4/babel.min.js')]).then(()=>{
+    Box=class extends React.Component{constructor(p){super(p);this.state={}}static getDerivedStateFromError(){return{bad:1}}componentDidCatch(e){if(this.props.id===run)say(explain(e,A),'bad')}render(){return this.state.bad?null:this.props.children}};
+    ready=true;go()}).catch(()=>{failed=true;go()});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+window.__test={M,sol,FILES};
+}
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Apprendre React et Electron</title>
+<meta name="description" content="Trois playgrounds pour apprendre React et Electron en modifiant du code, sans rien installer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="lib/polices.css">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123240);--land:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#fff,#142a35);--ink:light-dark(#13242e,#e9f1f0);--soft:light-dark(#44565f,#a9bcc2);--go:light-dark(#c40f70,#ff7abb);--on:light-dark(#fff,#2a0418)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif}
+header{background:var(--sea);padding:32px max(16px,4vw) 26px}
+header>*,main{max-width:760px;margin-inline:auto}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800;margin-block:0 10px}
+header p{margin-block:0}
+main{padding:30px max(16px,4vw) 48px}
+ol{list-style:none;margin:0;padding:0;position:relative}
+ol::before{content:"";position:absolute;left:20px;top:24px;bottom:60px;width:4px;background:var(--go)}
+li{position:relative;padding:0 0 30px 66px}
+.n{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;border:4px solid var(--go);background:var(--card);display:grid;place-items:center;font-weight:800}
+.fini .n{background:var(--go);color:var(--on)}
+h2{font-size:25px;line-height:1.15;margin:0;padding-top:8px}
+li p{margin:6px 0 12px}
+.etat{color:var(--soft)}
+a{display:inline-block;background:var(--go);color:var(--on);font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style></head><body>
+<header><h1>Apprendre React et Electron</h1><p>Change du code et regarde le résultat aussitôt. Rien à installer. Suis les trois étapes dans l’ordre.</p></header>
+<main><ol>
+<li data-k="playground-react-1" data-n="7"><span class="n" aria-hidden="true">1</span><h2>Playground React</h2><p>Tu construis un carnet de notes, morceau par morceau. <span class="etat">7 missions</span></p><a href="react/">Ouvrir React</a></li>
+<li data-k="playground-electron-1" data-n="6"><span class="n" aria-hidden="true">2</span><h2>Playground Electron</h2><p>Ton carnet apprend à enregistrer ses notes dans un fichier. <span class="etat">6 missions</span></p><a href="electron/">Ouvrir Electron</a></li>
+<li data-k="playground-bureau-1" data-n="6"><span class="n" aria-hidden="true">3</span><h2>Playground app de bureau</h2><p>Ton carnet reçoit une confirmation, une notification, un export et un menu. <span class="etat">6 missions</span></p><a href="bureau/">Ouvrir l’app de bureau</a></li>
+</ol><p class="etat">Ta progression reste sur cet appareil, dans ce navigateur.</p></main>
+<script>
+const maj=()=>document.querySelectorAll('li[data-k]').forEach(li=>{
+  let f=0;try{f=Object.keys(JSON.parse(localStorage.getItem(li.dataset.k))?.done||{}).length}catch{}
+  const n=+li.dataset.n;li.classList.toggle('fini',f>=n);
+  li.querySelector('.etat').textContent=f?`${f} mission${f>1?'s':''} sur ${n} réussie${f>1?'s':''}`:`${n} missions`});
+addEventListener('pageshow',maj);maj();
+</script></body></html>

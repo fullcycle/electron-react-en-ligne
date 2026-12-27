@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Playground React</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/polices.css">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123240);--land:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#fff,#142a35);--ink:light-dark(#13242e,#e9f1f0);--soft:light-dark(#44565f,#a9bcc2);--line:light-dark(#c9cdbb,#2d4753);--brown:light-dark(#9a4a14,#e6a273);--go:light-dark(#c40f70,#ff7abb);--on:light-dark(#fff,#2a0418);--blue:light-dark(#0b5c7a,#7fd0ea);--hl:light-dark(#ffe3f1,#4a1c36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif}
+header{background:var(--sea);padding:22px max(16px,4vw) 14px}
+header>*,main{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;margin:0 0 4px}
+header p{margin:0 auto 12px;max-width:1240px}
+#route{display:flex;justify-content:space-between;position:relative;padding:0;list-style:none;margin-bottom:0}
+#route::before{content:"";position:absolute;left:22px;right:22px;top:20px;height:4px;background:var(--go)}
+#route li{flex:0 0 44px;position:relative}
+#route button{width:44px;height:44px;border-radius:50%;padding:0;border:4px solid var(--go);background:var(--card);color:var(--ink);font-weight:800}
+#route .done{background:var(--go);color:var(--on)}
+#route [aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+main{padding:22px max(16px,4vw) 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+h2{font-size:27px;line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:66ch}
+.goal{background:var(--hl);padding:12px 14px;border-radius:8px;margin:0}
+button{font:600 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{background:var(--go);border-color:var(--go);color:var(--on)}
+code{font-family:"Overpass Mono",monospace;font-size:.94em;overflow-wrap:anywhere}
+#work{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#view{position:sticky;top:8px;z-index:3;align-self:start}
+#win{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;color:#13242e;color-scheme:light;box-shadow:0 6px 0 #13242e22}
+#bar{background:#13242e;color:#fff;padding:5px 12px;font-size:14px;display:flex;justify-content:space-between}
+#root{padding:14px 16px;min-height:96px;max-height:30vh;overflow:auto}
+#root.old{opacity:.35}
+#root h1,#root h2{font-size:24px;margin:0 0 6px;overflow-wrap:anywhere}#root p{margin:0 0 8px}#root ul{margin:8px 0 0;padding-left:22px}
+#root button{background:#e4f3f8;color:#13242e;border-color:#0b5c7a;margin:0 6px 6px 0}
+#root input{font:16px Overpass,sans-serif;padding:9px;border:2px solid #0b5c7a;border-radius:8px;max-width:100%;margin:0 6px 8px 0;background:#fff;color:#13242e}
+#msg{background:var(--land);border-radius:0 0 8px 8px;padding:7px 2px;font-size:15px;min-height:38px}
+#msg.bad{color:var(--brown);font-weight:600}#msg.good{color:var(--go);font-weight:800}
+#ed{display:grid;border:2px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden}
+#ed>*{grid-area:1/1;margin:0;padding:12px 10px 12px 40px;border:0;font:16px/1.6 "Overpass Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0;tab-size:2}
+#hi{counter-reset:l;pointer-events:none}
+#hi div{min-height:1.6em;position:relative;counter-increment:l}
+#hi div::before{content:counter(l);position:absolute;left:-32px;color:var(--soft);font-size:13px}
+#hi .hl{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}#hi .err{text-decoration:underline wavy var(--brown);text-underline-offset:4px}
+#hi .s{color:var(--brown)}#hi .k{color:var(--go)}#hi .t{color:var(--blue)}#hi .b{font-weight:600}
+#code{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#keys button{flex:1 0 44px;padding:6px;font-family:"Overpass Mono",monospace}
+#read{list-style:none;padding:0;margin:0}
+#read li{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+#read button{justify-self:start;text-align:left;color:var(--blue);padding:6px 10px}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+pre.sol{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;overflow-x:auto;margin:0 0 10px;font:15px/1.5 "Overpass Mono",monospace}
+#quiz{background:var(--sea);border-radius:10px;padding:16px}
+#quiz .row{flex-direction:column;align-items:stretch}#quiz .row button{text-align:left}
+#quiz .yes{border-color:var(--go);background:var(--hl)}#quiz .no{opacity:.6}
+[hidden]{display:none!important}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px}#work{display:contents}#view{grid-column:2;grid-row:1/span 4;top:20px}main section:not(#view){grid-column:1}#root{min-height:240px;max-height:60vh}}
+</style></head><body>
+<header><p style="margin-bottom:4px"><a href="../" style="color:var(--ink);display:inline-block;padding:8px 0">Tous les playgrounds</a></p><h1>Playground React</h1><p>Change le code, regarde la fenêtre. Tu ne peux rien abîmer ici.</p><ol id="route"></ol></header>
+<main>
+<section id="lesson"></section>
+<div id="work"><section id="view" aria-label="Résultat"><div id="win"><div id="bar"><span>mon-app</span><span aria-hidden="true">– □ ×</span></div><div id="root"></div></div><div id="msg" role="status">React se charge…</div></section>
+<section aria-label="Éditeur"><h3>Ton code</h3>
+<div id="ed"><pre id="hi" aria-hidden="true"></pre><textarea id="code" aria-label="Code à modifier" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+<div class="row" id="keys" aria-label="Touches utiles"></div>
+<div class="row"><button id="reset">Recommencer</button><button id="copy">Copier mon code</button></div></section></div>
+<section><div id="quiz" hidden></div><div id="help"></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const txt=e=>e?e.textContent.trim():'';
+// Chaque mission : t titre, i idée, g objectif, c code de départ, s solution, h indice, r lecture du code, q question, a réponses, ok bonne réponse, w pourquoi, v dans VS Code, f vérification
+const M=[
+{t:'Changer un message',i:'Un composant est une brique d’interface. Ici, la brique <code>Hello</code> reçoit un message de l’extérieur : c’est une prop, tu l’as déjà rencontrée avec <code>msg</code>.',
+g:'Remplace <code>Bonjour !</code> par une phrase à toi.',
+c:`function Hello({ msg }) {
+  return <h1>{msg}</h1>
+}
+
+function App() {
+  return <Hello msg="Bonjour !" />
+}`,s:['msg="Bonjour !"','msg="Ma première app"'],
+h:'Le texte à changer est entre guillemets, dans App. Garde bien les deux guillemets.',
+r:[['function Hello','Fabrique la brique et lui donne un nom. La majuscule est obligatoire.'],['{msg}','Les accolades veulent dire : affiche ce que contient msg.'],['<Hello','Pose la brique dans l’app et lui donne son message.']],
+q:'Si tu écris <h1>msg</h1> sans accolades, que voit-on ?',a:['Le message de App','Le mot « msg »','Une erreur'],ok:1,w:'Sans accolades, React prend les lettres telles quelles. Teste-le dans l’éditeur !',
+v:'Dans <code>mon-app</code>, <code>Hello</code> vit dans son propre fichier <code>Hello.jsx</code>. Ajoute <code>export default</code> devant <code>function Hello</code>, puis <code>import Hello from \'./components/Hello\'</code> en haut de <code>App.jsx</code>.',
+f:r=>{const x=txt(r.querySelector('h1'));return x&&x!=='Bonjour !'}},
+{t:'Poser la brique plusieurs fois',i:'On fabrique la brique une seule fois, puis on la pose autant de fois qu’on veut, avec un contenu différent.',
+g:'Affiche trois <code>Hello</code> avec trois messages différents.',
+c:`function Hello({ msg }) {
+  return <h1>{msg}</h1>
+}
+
+function App() {
+  return (
+    <div>
+      <Hello msg="Lundi" />
+    </div>
+  )
+}`,s:['<Hello msg="Lundi" />','<Hello msg="Lundi" />\n      <Hello msg="Mardi" />\n      <Hello msg="Mercredi" />'],
+h:'Copie la ligne <Hello msg="Lundi" />, colle-la deux fois juste en dessous, puis change les mots.',
+r:[['<div>','Une boîte qui regroupe tout. Un return ne peut renvoyer qu’un seul élément.'],['return (','La parenthèse permet d’écrire sur plusieurs lignes.']],
+q:'Pourquoi la boîte <div> est-elle nécessaire ?',a:['Pour centrer le texte','Parce que return renvoie un seul élément','Pour ralentir l’affichage'],ok:1,w:'Trois briques côte à côte font trois éléments. La boîte les réunit en un seul.',
+v:'Dans <code>App.jsx</code>, pose plusieurs <code>&lt;Hello msg="…" /&gt;</code> au-dessus de <code>&lt;Versions&gt;</code>.',
+f:r=>new Set([...r.querySelectorAll('h1')].map(txt).filter(Boolean)).size>2},
+{t:'Réparer le return',i:'Voici le piège que tu as croisé dans VS Code. Le code a l’air juste, pourtant la fenêtre reste vide.',
+g:'Fais réapparaître le titre.',
+c:`function App() {
+  return
+    <h1>Me revoilà</h1>
+}`,s:['return\n    <h1>','return <h1>'],
+h:'Remonte la ligne <h1> pour qu’elle commence juste après return, sur la même ligne.',
+r:[['return','Quand return est seul sur sa ligne, JavaScript croit que la phrase est finie. Il ne renvoie rien.']],
+q:'Laquelle de ces écritures fonctionne aussi ?',a:['return seul, puis ( à la ligne suivante','return ( puis le code à la ligne suivante','Les deux'],ok:1,w:'La parenthèse ouverte doit être sur la même ligne que return. Elle signale que la suite arrive.',
+v:'Vérifie ton <code>Hello.jsx</code> : <code>return</code> et la balise, ou la parenthèse, doivent être sur la même ligne.',
+f:r=>!!txt(r.querySelector('h1'))},
+{t:'Donner deux informations',i:'Une brique peut recevoir plusieurs props. On commence ici le carnet de notes, avec un titre et un texte.',
+g:'La brique <code>Note</code> reçoit un texte, mais ne l’affiche pas. Affiche-le sous le titre, dans un <code>&lt;p&gt;</code>.',
+c:`function Note({ titre }) {
+  return (
+    <div>
+      <h2>{titre}</h2>
+    </div>
+  )
+}
+
+function App() {
+  return <Note titre="Courses" texte="Pain et lait" />
+}`,s:[['{ titre }','{ titre, texte }'],['<h2>{titre}</h2>','<h2>{titre}</h2>\n      <p>{texte}</p>']],
+h:'Deux changements : ajoute texte dans { titre, texte } en haut, puis la ligne <p>{texte}</p> sous le titre.',
+r:[['{ titre }','La liste des props que la brique accepte, séparées par des virgules.'],['texte=','L’information est bien envoyée, mais personne ne la lit encore.']],
+q:'Que se passe-t-il si App n’envoie pas texte ?',a:['Le <p> reste vide','L’app plante','React invente un texte'],ok:0,w:'Une prop absente n’affiche rien. Efface texte="…" pour le voir.',
+v:'Crée <code>Note.jsx</code> dans <code>components</code>, sur le modèle de <code>Hello.jsx</code>.',
+f:(r,z,c)=>!!txt(r.querySelector('h2'))&&!!txt(r.querySelector('p'))&&/\{\s*(props\.)?texte\s*\}/.test(c)},
+{t:'Garder une valeur en mémoire',i:'Jusqu’ici rien ne bougeait. <code>useState</code> donne une mémoire à la brique : quand la valeur change, React redessine l’écran.',
+g:'Ajoute un bouton qui remet le compteur à zéro. Clique ensuite sur +1, puis sur ton bouton.',
+c:`function App() {
+  const [nombre, setNombre] = useState(0)
+
+  return (
+    <div>
+      <p>Compteur : {nombre}</p>
+      <button onClick={() => setNombre(nombre + 1)}>+1</button>
+    </div>
+  )
+}`,s:['+1</button>','+1</button>\n      <button onClick={() => setNombre(0)}>Zéro</button>'],
+h:'Copie la ligne du bouton, puis remplace nombre + 1 par 0 et le texte +1 par Zéro.',
+r:[['useState(0)','La mémoire de la brique, qui commence à 0.'],['setNombre','nombre sert à lire la valeur, setNombre sert à la changer.'],['onClick','Ce qu’il faut faire quand on clique.']],
+q:'Comment change-t-on la valeur affichée ?',a:['nombre = 5','setNombre(5)','useState(5)'],ok:1,w:'Seul setNombre prévient React qu’il faut redessiner.',
+v:'Dans un vrai fichier, ajoute tout en haut <code>import { useState } from \'react\'</code>. Ici, le playground s’en charge.',
+f:(r,z)=>{const n=+(txt(r.querySelector('p')).match(/-?\d+/)||[0])[0];if(n>0)z.up=1;return z.up&&n===0&&r.querySelectorAll('button').length>1}},
+{t:'Lire ce qu’on tape',i:'Un champ de texte fonctionne avec la même mémoire : chaque lettre tapée met la valeur à jour.',
+g:'Fais dire <code>Bonjour</code> suivi du prénom tapé, dans le titre. Tape ensuite un prénom dans la fenêtre.',
+c:`function App() {
+  const [prenom, setPrenom] = useState('')
+
+  return (
+    <div>
+      <input
+        placeholder="Ton prénom"
+        value={prenom}
+        onChange={(e) => setPrenom(e.target.value)}
+      />
+      <h1>Bonjour</h1>
+    </div>
+  )
+}`,s:['Bonjour</h1>','Bonjour {prenom}</h1>'],
+h:'Pour afficher une valeur, mets son nom entre accolades, juste après Bonjour.',
+r:[['value={prenom}','Le champ montre toujours ce qu’il y a en mémoire.'],['onChange','À chaque lettre, e.target.value contient le texte du champ. On le range en mémoire.']],
+q:'Combien de fois React redessine-t-il si tu tapes « Léa » ?',a:['1 fois, à la fin','3 fois, une par lettre','Jamais'],ok:1,w:'Chaque lettre appelle setPrenom, donc chaque lettre redessine.',
+v:'Essaie le même champ dans <code>App.jsx</code>, avec l’import de <code>useState</code> en haut.',
+f:r=>{const e=r.querySelector('input');return e&&e.value.trim()&&txt(r.querySelector('h1')).includes(e.value.trim())}},
+{t:'Construire le carnet de notes',i:'Tout se rejoint : une mémoire pour le champ, une autre pour la liste. Ajoute une note dans la fenêtre, et observe le champ.',
+g:'Le champ garde l’ancien texte après l’ajout. Fais en sorte qu’il se vide, puis ajoute une note.',
+c:`function App() {
+  const [texte, setTexte] = useState('')
+  const [notes, setNotes] = useState(['Acheter du pain'])
+
+  function ajouter() {
+    setNotes([...notes, texte])
+  }
+
+  return (
+    <div>
+      <input
+        placeholder="Nouvelle note"
+        value={texte}
+        onChange={(e) => setTexte(e.target.value)}
+      />
+      <button onClick={ajouter}>Ajouter</button>
+      <ul>
+        {notes.map((note, i) => <li key={i}>{note}</li>)}
+      </ul>
+    </div>
+  )
+}`,s:['[...notes, texte])','[...notes, texte])\n    setTexte(\'\')'],
+h:'Dans ajouter, sous setNotes, demande à la mémoire du champ de redevenir vide : deux apostrophes collées.',
+r:[['[...notes, texte]','Une nouvelle liste : toutes les anciennes notes, plus la nouvelle.'],['notes.map','Pour chaque note, fabrique une ligne <li>.'],['key={i}','Une étiquette qui aide React à reconnaître chaque ligne.']],
+q:'Si tu fermes l’app, que deviennent les notes ?',a:['Elles sont gardées','Elles disparaissent'],ok:1,w:'useState oublie tout à la fermeture. Pour les garder dans un fichier, il faudra Electron : c’est la suite du parcours.',
+v:'Ce carnet est le début de ta vraie app. Copie ton code dans <code>App.jsx</code>, avec l’import de <code>useState</code> en haut et <code>export default App</code> en bas.',
+f:(r,z)=>{const l=r.querySelectorAll('li'),n=l.length,e=r.querySelector('input'),up=z.n!==undefined&&n>z.n;z.n=n;return up&&e&&!e.value&&!!txt(l[n-1])}}
+];
+const sol=m=>(Array.isArray(m.s[0])?m.s:[m.s]).reduce((c,[a,b])=>c.replace(a,()=>b),m.c);
+const KEY='playground-react-1';
+let S={cur:0,code:{},done:{}},root,Box,timer,seen={},ready=false,failed=false,mark='',errLine=0,run=0,ticks=0;
+const code=$('code'),view=$('root');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
+
+function paint(){
+  const re=/("[^"]*"|(?<=[(=,[ ])'[^']*')|\b(function|return|const|let|import|export|default|from)\b|(<\/?[A-Za-z]\w*|\/?>)|([{}])/g;
+  $('hi').innerHTML=code.value.split('\n').map((l,i)=>{
+    let o='',p=0;for(const m of l.matchAll(re)){o+=esc(l.slice(p,m.index))+`<span class="${m[1]?'s':m[2]?'k':m[3]?'t':'b'}">${esc(m[0])}</span>`;p=m.index+m[0].length}
+    return `<div class="${mark&&l.includes(mark)?'hl ':''}${errLine===i+1?'err':''}">${o+esc(l.slice(p))}</div>`}).join('');
+}
+function route(){
+  $('route').innerHTML=M.map((m,i)=>`<li><button data-i="${i}" class="${S.done[i]?'done':''}" ${i===S.cur?'aria-current="step"':''} aria-label="Mission ${i+1} : ${esc(m.t)}${S.done[i]?', réussie':''}">${i+1}</button></li>`).join('');
+}
+function quiz(focus){
+  const m=M[S.cur],q=$('quiz');q.hidden=!S.done[S.cur];if(q.hidden)return;
+  const last=S.cur===M.length-1;
+  q.innerHTML=`<h3>Mission réussie. Une question pour vérifier</h3><p>${esc(m.q)}</p><div class="row">${m.a.map((a,i)=>`<button data-a="${i}">${esc(a)}</button>`).join('')}</div><p id="why" role="status" style="margin-top:10px"></p>${last?'<p>Tu as fait tout l’itinéraire. La suite : apprendre au carnet à enregistrer ses notes.</p><a href="../electron/">Ouvrir le Playground Electron</a>':'<button class="main" id="next">Mission suivante</button>'}`;
+}
+function show(i){
+  S.cur=i;save();mark='';errLine=0;const m=M[i];route();
+  $('lesson').innerHTML=`<h2>${i+1}. ${esc(m.t)}</h2><p>${m.i}</p><p class="goal"><strong>À toi :</strong> ${m.g}</p>`;
+  $('help').innerHTML=`<details><summary>Un indice</summary><p>${esc(m.h)}</p></details><details><summary>Voir la solution</summary><pre class="sol">${esc(sol(m))}</pre></details><details open><summary>Comprendre ce code</summary><p>Touche un morceau pour le repérer dans l’éditeur.</p><ul id="read">${m.r.map(([a,b],k)=>`<li><button data-r="${k}"><code>${esc(a)}</code></button><span>${esc(b)}</span></li>`).join('')}</ul></details><details><summary>Le refaire dans VS Code</summary><p>${m.v}</p></details>`;
+  code.value=S.code[i]??m.c;quiz();paint();go();
+}
+function explain(e){
+  const t=String(e.message||e),ln=e.loc?` Regarde vers la ligne ${e.loc.line}.`:'';let m;
+  if(m=t.match(/(\w+) is not defined/))return `Le nom « ${m[1]} » n’existe pas. Vérifie l’orthographe et les majuscules.`;
+  if(/BOUCLE/.test(t))return 'Une boucle ne s’arrête jamais, je l’ai coupée.';
+  if(/Too many re-renders|#301/.test(t))return 'La mémoire est modifiée sans arrêt. Dans onClick, il faut () => devant.';
+  if(/Adjacent JSX/.test(t))return 'Il y a plusieurs éléments côte à côte. Entoure-les d’un <div>.'+ln;
+  if(/closing tag|Unterminated JSX|closing fragment/.test(t))return 'Une balise ouverte n’est pas bien refermée.'+ln;
+  if(/Unterminated string/.test(t))return 'Il manque un guillemet ou une apostrophe.'+ln;
+  if(/already been declared/.test(t))return 'Le même nom est créé deux fois.'+ln;
+  if(e.loc)return 'Il manque ou il y a en trop un signe : accolade, parenthèse, guillemet ou chevron.'+ln;
+  return 'Le code se lit bien, mais il plante : '+t;
+}
+function guard({types:t}){return{visitor:{Loop(p){p.ensureBlock();p.get('body').unshiftContainer('body',t.expressionStatement(t.callExpression(t.identifier('__tick'),[])))}}}}
+window.__tick=()=>{if(!ticks)setTimeout(()=>ticks=0);if(++ticks>1e5)throw Error('BOUCLE')};
+function go(){
+  if(failed)return say('React n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.','bad');
+  if(!ready)return say('React se charge…');
+  let js;const src=code.value.replace(/[“”]/g,'"').replace(/^\s*import\s.*$/gm,'').replace(/^\s*export\s+default\s+(\w+)\s*;?\s*$/gm,(a,n)=>n==='function'?a:'').replace(/export\s+default\s+(?=function)/g,'').replace(/export\s+(?=function|const)/g,'');
+  errLine=0;
+  try{js=Babel.transform(src,{presets:['react'],plugins:[guard]}).code}
+  catch(e){errLine=e.loc?.line||0;paint();view.className='old';return say(explain(e),'bad')}
+  paint();view.className='';seen={};const id=++run;let App,ran=false;
+  window.__pg=f=>{ran=true;App=f(React,React.useState,React.useEffect,React.useRef)};
+  const wrap='window.__pg(function(React,useState,useEffect,useRef){"use strict";'+js+'\n;return typeof App==="undefined"?null:App})';
+  let err;const catcher=e=>{err=e.error||Error(e.message);e.preventDefault()};
+  addEventListener('error',catcher);const el=document.createElement('script');el.textContent=wrap;document.body.append(el);el.remove();removeEventListener('error',catcher);
+  if(root){root.unmount();root=null}view.textContent='';
+  if(err||!ran)return say(explain(err||Error('exécution refusée par le navigateur')),'bad');
+  if(!App)return say('Il manque la brique App : c’est elle que la fenêtre affiche.','bad');
+  root=ReactDOM.createRoot(view);say('');
+  root.render(React.createElement(Box,{id},React.createElement(App)));
+  setTimeout(()=>{if(id===run)check(true)},60);
+}
+function check(first){
+  if(!ready||!root||$('msg').className==='bad')return;
+  let ok=false;try{ok=M[S.cur].f(view,seen,code.value)}catch{}
+  if(ok&&!S.done[S.cur]){S.done[S.cur]=1;save();route();quiz()}
+  if(ok)say('Objectif atteint ! La question est sous le code.','good');
+  else if(!view.childNodes.length)say('La fenêtre est vide : App ne renvoie rien. Regarde du côté du return.');
+  else if(first&&!$('msg').textContent)say(S.done[S.cur]?'Mission déjà réussie. Continue à essayer librement.':'Le code fonctionne. L’objectif n’est pas encore atteint.');
+}
+new MutationObserver(()=>check()).observe(view,{childList:true,subtree:true,characterData:true});
+view.addEventListener('input',()=>setTimeout(check,30));
+code.addEventListener('input',()=>{S.code[S.cur]=code.value;save();mark='';errLine=0;paint();clearTimeout(timer);timer=setTimeout(go,600)});
+$('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('keys').innerHTML=['<','>','/','{','}','(',')','=','"',"'"].map(k=>`<button data-k="${esc(k)}" aria-label="Insérer ${esc(k)}">${esc(k)}</button>`).join('');
+$('keys').addEventListener('pointerdown',e=>e.preventDefault());
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;code.focus({preventScroll:true});if(!document.execCommand('insertText',false,k)){code.setRangeText(k,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}};
+$('reset').onclick=()=>{delete S.code[S.cur];code.value=M[S.cur].c;save();mark='';clearTimeout(timer);go();paint()};
+$('copy').onclick=async()=>{let t='Copié';try{await navigator.clipboard.writeText(code.value)}catch{code.focus();code.select();t='Sélectionné, copie-le'}$('copy').textContent=t;setTimeout(()=>$('copy').textContent='Copier mon code',1800)};
+$('help').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;mark=M[S.cur].r[+b.dataset.r][0];paint();const l=$('hi').querySelector('.hl');if(l)l.scrollIntoView({block:'center'});else say('Ce morceau n’est plus dans ton code.')});
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='next'){show(S.cur+1);return scrollTo(0,0)}
+  const m=M[S.cur],i=+b.dataset.a;b.classList.add(i===m.ok?'yes':'no');$('why').textContent=(i===m.ok?'Oui. ':'Pas tout à fait, essaie une autre réponse. ')+(i===m.ok?m.w:'')});
+function start(d){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+  if(d&&d.code)S={...S,...d};if(!M[S.cur])S.cur=0;show(S.cur);
+  const load=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src='../lib/'+u.split('/').pop();s.onload=a;s.onerror=b;document.head.append(s)});
+  Promise.all([load('react@18.3.1/umd/react.production.min.js').then(()=>load('react-dom@18.3.1/umd/react-dom.production.min.js')),load('@babel/standalone@7.26.4/babel.min.js')]).then(()=>{
+    Box=class extends React.Component{constructor(p){super(p);this.state={}}static getDerivedStateFromError(){return{bad:1}}componentDidCatch(e){if(this.props.id===run)say(explain(e),'bad')}render(){return this.state.bad?null:this.props.children}};
+    ready=true;go()}).catch(()=>{failed=true;go()});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+window.__test={M,sol};
+}
+</script></body></html>
